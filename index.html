@@ -1022,6 +1022,19 @@
 
     // Inisialisasi awal
     loadStorage();
+    // Otomatis matikan mic saat Play ditekan agar iOS pindah ke speaker utama
+[ui.audioWet, ui.audioDry].forEach(player => {
+  player.addEventListener('play', async () => {
+    if (isMicActive) {
+      stopMic();
+      if (audioCtx && audioCtx.state === 'running') {
+        await audioCtx.suspend().catch(() => {});
+      }
+      showToast('Mic dimatikan otomatis agar suara ke speaker utama');
+    }
+  });
+});
+
   </script>
 </body>
 </html>
