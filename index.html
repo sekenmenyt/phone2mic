@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ESPMic Web Studio v2 — NC 4-Level & Profil</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181c24;
+      --border: #272d3a;
+      --text: #eef1f6;
+      --muted: #939db0;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 36px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { font-size: 1.15rem; margin: 0; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #232834;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .badge.live { background: rgba(34, 197, 94, 0.15); color: var(--success); border-color: rgba(34, 197, 94, 0.4); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.danger { background: var(--danger); }
+    .btn.rec { background: #dc2626; }
+    .btn.secondary { background: #262c3a; color: var(--text); font-size: 0.82rem; padding: 9px 10px; }
+    .btn.outline-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-size: 0.82rem;
+      padding: 9px 10px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .row > .shrink { flex: 0 0 auto; width: auto; }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: #10131a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--accent); }
+
+    .vu-wrap {
+      width: 100%;
+      height: 16px;
+      background: #0b0d11;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .vu-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--success) 0%, var(--warn) 75%, var(--danger) 95%);
+      transition: width 0.04s linear;
+    }
+    .meter-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .gate-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #232834;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .gate-pill.open { background: rgba(34, 197, 94, 0.16); color: var(--success); }
+    .gate-pill.closed { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+
+    /* 4-Level NC Selector */
+    .nc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .nc-btn {
+      background: #11141c;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .nc-btn.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .nc-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: #11141b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 0;
+    }
+    .toggle-label { font-size: 0.88rem; }
+    .toggle-sub { font-size: 0.73rem; color: var(--muted); display: block; margin-top: 2px; }
+    input[type="checkbox"].switch {
+      appearance: none;
+      width: 44px;
+      height: 24px;
+      background: #2b3242;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    input[type="checkbox"].switch::after {
+      content: "";
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    input[type="checkbox"].switch:checked { background: var(--accent); }
+    input[type="checkbox"].switch:checked::after { transform: translateX(20px); }
+
+    .slider-group { display: flex; flex-direction: column; gap: 3px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.84rem; }
+    .slider-val { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 24px; cursor: pointer; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: #0b0d11;
+      border-radius: 4px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar { height: 100%; width: 0%; background: var(--danger); transition: width 0.1s linear; }
+    .result-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .track {
+      background: #11141b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .track-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .track-head a { color: var(--accent); text-decoration: none; font-size: 0.78rem; font-weight: 500; }
+    audio { width: 100%; height: 36px; }
+
+    .alert {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .note { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>ESPMic Web Studio</h1>
+      <span id="statusBadge" class="badge">Mic Mati</span>
+    </header>
+
+    <div id="errorBox" class="alert"></div>
+
+    <!-- KONTROL UTAMA & VU METER -->
+    <div class="card">
+      <div class="card-title">
+        <span>Level Audio (After DSP)</span>
+        <span id="dbText">-∞ dB</span>
+      </div>
+      <div class="vu-wrap"><div id="vuBar" class="vu-bar"></div></div>
+      <div class="meter-meta">
+        <span id="infoText">Target: 24 kHz 16-bit Mono (ESP32-S2)</span>
+        <span id="gatePill" class="gate-pill">Gate: Off</span>
+      </div>
+      <button id="btnToggleMic" class="btn">Aktifkan Mikrofon</button>
+    </div>
+
+    <!-- PROFIL EQ & NC (localStorage) -->
+    <div class="card">
+      <div class="card-title">
+        <span>Profil Setingan (Tersimpan Lokal)</span>
+        <span id="profileTypeBadge" style="font-size:0.7rem;color:#60a5fa;">Bawaan</span>
+      </div>
+      <div class="row">
+        <select id="profileSelect" aria-label="Pilih Profil"></select>
+        <button id="btnDeleteProfile" class="btn outline-danger shrink" disabled title="Hapus Profil Kustom">Hapus</button>
+      </div>
+      <div class="row">
+        <input id="profileNameInput" type="text" maxlength="28" placeholder="Nama profil baru (mis. Outdoor Motor)" />
+        <button id="btnSaveProfile" class="btn secondary shrink">Simpan</button>
+      </div>
+      <div class="note">Profil yang dipilih otomatis dimuat ulang saat halaman dibuka kembali & menjadi setingan yang dikirim ke ESP32-S2.</div>
+    </div>
+
+    <!-- 4 TINGKAT NOISE CANCELLATION -->
+    <div class="card">
+      <div class="card-title">
+        <span>Tingkat Noise Cancellation</span>
+        <span id="ncLabel" style="color:#60a5fa;">1 — Ringan</span>
+      </div>
+      <div class="nc-grid">
+        <button class="nc-btn" data-nc="0">0. Off</button>
+        <button class="nc-btn active" data-nc="1">1. Ringan</button>
+        <button class="nc-btn" data-nc="2">2. Sedang</button>
+        <button class="nc-btn" data-nc="3">3. Kuat</button>
+      </div>
+      <div id="ncDesc" class="nc-desc"></div>
+
+      <div class="toggle-row">
+        <div>
+          <span class="toggle-label">Soft Limiter (Anti-Pecah)</span>
+          <span class="toggle-sub">Tahan suara agar tidak clipping saat keras</span>
+        </div>
+        <input id="chkLimiter" type="checkbox" class="switch" checked />
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <span class="toggle-label">Live Monitor (Wajib Earphone)</span>
+          <span class="toggle-sub">Dengar hasil langsung — matikan jika pakai speaker</span>
+        </div>
+        <input id="chkMonitor" type="checkbox" class="switch" />
+      </div>
+    </div>
+
+    <!-- 3-BAND EQ & GAIN -->
+    <div class="card">
+      <div class="card-title">3-Band EQ & Gain</div>
+      <div class="slider-group">
+        <div class="slider-head"><span>Gain (Volume)</span><span id="valGain" class="slider-val">1.2x</span></div>
+        <input id="slGain" type="range" min="0.4" max="3.0" step="0.1" value="1.2" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span>Bass (150 Hz)</span><span id="valBass" class="slider-val">+1 dB</span></div>
+        <input id="slBass" type="range" min="-12" max="12" step="1" value="1" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span>Mid / Vokal (1.5 kHz)</span><span id="valMid" class="slider-val">+1 dB</span></div>
+        <input id="slMid" type="range" min="-12" max="12" step="1" value="1" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span>Treble / Jernih (5 kHz)</span><span id="valTreble" class="slider-val">+2 dB</span></div>
+        <input id="slTreble" type="range" min="-12" max="12" step="1" value="2" />
+      </div>
+    </div>
+
+    <!-- TES REKAM 10 DETIK -->
+    <div class="card">
+      <div class="card-title">
+        <span>Tes Rekam 10 Detik (Before vs After)</span>
+        <span id="recTimer">0.0 / 10.0s</span>
+      </div>
+      <button id="btnRecord" class="btn rec" disabled>Mulai Rekam Tes (10 Detik)</button>
+      <div id="progressWrap" class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <div class="note">Bandingkan hasil olahan profil aktif (After) dengan suara mentah (Before) sebelum menyimpan profil.</div>
+
+      <div id="resultBox" class="result-box">
+        <div class="track">
+          <div class="track-head">
+            <span style="color:#4ade80">AFTER (Profil Aktif)</span>
+            <a id="dlWet" download="tes-after-24khz.wav">Unduh WAV</a>
+          </div>
+          <audio id="audioWet" controls playsinline></audio>
+        </div>
+        <div class="track">
+          <div class="track-head">
+            <span style="color:#939db0">BEFORE (Mentah / Bypass DSP)</span>
+            <a id="dlDry" download="tes-before-24khz.wav">Unduh WAV</a>
+          </div>
+          <audio id="audioDry" controls playsinline></audio>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const TARGET_RATE = 24000;
+    const MAX_REC_SEC = 10;
+    const STORAGE_PROFILES_KEY = 'espmic_profiles_v2';
+    const STORAGE_ACTIVE_KEY = 'espmic_active_profile_v2';
+
+    // Konfigurasi 4 Tingkat Noise Cancellation
+    const NC_LEVELS = {
+      0: {
+        label: '0 — Off',
+        browserNC: false,
+        lowCutHz: 0,
+        highCutHz: 0,
+        gateDb: null,
+        gateFloor: 1.0,
+        desc: 'NC Browser MATI • Tanpa Low-Cut, High-Cut & Noise Gate. Paling natural untuk ruangan sepi.'
+      },
+      1: {
+        label: '1 — Ringan',
+        browserNC: true,
+        lowCutHz: 85,
+        highCutHz: 0,
+        gateDb: -50,
+        gateFloor: 0.16,
+        desc: 'NC Browser ON • Low-Cut 85 Hz • Noise Gate Halus (-50 dB). Cocok untuk indoor/kipas pelan.'
+      },
+      2: {
+        label: '2 — Sedang',
+        browserNC: true,
+        lowCutHz: 110,
+        highCutHz: 10000,
+        gateDb: -42,
+        gateFloor: 0.08,
+        desc: 'NC Browser ON • Low-Cut 110 Hz • High-Cut 10 kHz • Gate Sedang (-42 dB). Cocok untuk kafe/pinggir jalan.'
+      },
+      3: {
+        label: '3 — Kuat',
+        browserNC: true,
+        lowCutHz: 150,
+        highCutHz: 8000,
+        gateDb: -35,
+        gateFloor: 0.04,
+        desc: 'NC Browser ON • Low-Cut 150 Hz • High-Cut 8 kHz • Gate Ketat (-35 dB). Cocok untuk outdoor berangin/ramai.'
+      }
+    };
+
+    const BUILTIN_PROFILES = [
+      { id: 'builtin_natural', name: 'Natural (Indoor)', builtin: true, ncLevel: 1, gain: 1.2, bass: 1, mid: 1, treble: 2, limiter: true },
+      { id: 'builtin_podcast', name: 'Podcast (Vokal Tebal)', builtin: true, ncLevel: 1, gain: 1.4, bass: 5, mid: -1, treble: 4, limiter: true },
+      { id: 'builtin_outdoor', name: 'Outdoor (Anti-Angin)', builtin: true, ncLevel: 3, gain: 1.5, bass: -4, mid: 3, treble: 2, limiter: true },
+      { id: 'builtin_flat',    name: 'Flat / Mentah (Off)', builtin: true, ncLevel: 0, gain: 1.0, bass: 0, mid: 0, treble: 0, limiter: false }
+    ];
+
+    let customProfiles = [];
+    let currentSettings = { ncLevel: 1, gain: 1.2, bass: 1, mid: 1, treble: 2, limiter: true };
+    let activeProfileId = 'builtin_natural';
+    let lastBrowserNC = true;
+
+    // Audio Nodes
+    let audioCtx = null, mediaStream = null, sourceNode = null;
+    let highpassNode, lowpassNode, bassNode, midNode, trebleNode, gainNode, limiterNode;
+    let preGateAnalyser, gateGainNode, postGateAnalyser, monitorGainNode;
+    let mergerNode, captureNode, silentGainNode;
+    let wakeLock = null;
+
+    // State
+    let isMicActive = false;
+    let isRecording = false;
+    let dryChunks = [], wetChunks = [], recordedSamples = 0;
+    let animId = null, dryUrl = null, wetUrl = null;
+    let gateOpen = true, gateLastOpenTime = 0;
+
+    const $ = (id) => document.getElementById(id);
+    const ui = {
+      statusBadge: $('statusBadge'), errorBox: $('errorBox'),
+      vuBar: $('vuBar'), dbText: $('dbText'), infoText: $('infoText'), gatePill: $('gatePill'),
+      btnToggleMic: $('btnToggleMic'),
+      profileSelect: $('profileSelect'), profileTypeBadge: $('profileTypeBadge'),
+      profileNameInput: $('profileNameInput'), btnSaveProfile: $('btnSaveProfile'), btnDeleteProfile: $('btnDeleteProfile'),
+      ncLabel: $('ncLabel'), ncDesc: $('ncDesc'),
+      chkLimiter: $('chkLimiter'), chkMonitor: $('chkMonitor'),
+      slGain: $('slGain'), valGain: $('valGain'),
+      slBass: $('slBass'), valBass: $('valBass'),
+      slMid: $('slMid'), valMid: $('valMid'),
+      slTreble: $('slTreble'), valTreble: $('valTreble'),
+      btnRecord: $('btnRecord'), recTimer: $('recTimer'),
+      progressWrap: $('progressWrap'), progressBar: $('progressBar'),
+      resultBox: $('resultBox'), audioWet: $('audioWet'), dlWet: $('dlWet'),
+      audioDry: $('audioDry'), dlDry: $('dlDry'), toast: $('toast')
+    };
+
+    function showToast(msg) {
+      ui.toast.textContent = msg;
+      ui.toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => ui.toast.classList.remove('show'), 2200);
+    }
+
+    function showError(msg) {
+      ui.errorBox.textContent = msg;
+      ui.errorBox.style.display = msg ? 'block' : 'none';
+    }
+
+    function fmtDb(v) {
+      const n = Number(v);
+      return (n > 0 ? '+' : '') + n + ' dB';
+    }
+
+    // --- MANAJEMEN PROFIL (localStorage) ---
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PROFILES_KEY);
+        customProfiles = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(customProfiles)) customProfiles = [];
+      } catch (_) { customProfiles = []; }
+
+      const savedActive = localStorage.getItem(STORAGE_ACTIVE_KEY);
+      const all = getAllProfiles();
+      const found = all.find(p => p.id === savedActive) || all[0];
+      activeProfileId = found.id;
+      applyProfileObject(found, false);
+      renderProfileDropdown();
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(customProfiles));
+        localStorage.setItem(STORAGE_ACTIVE_KEY, activeProfileId);
+      } catch (_) {}
+    }
+
+    function getAllProfiles() {
+      return [...BUILTIN_PROFILES, ...customProfiles];
+    }
+
+    function renderProfileDropdown() {
+      ui.profileSelect.innerHTML = '';
+
+      const grpBuiltin = document.createElement('optgroup');
+      grpBuiltin.label = 'Preset Bawaan';
+      BUILTIN_PROFILES.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        grpBuiltin.appendChild(opt);
+      });
+      ui.profileSelect.appendChild(grpBuiltin);
+
+      if (customProfiles.length > 0) {
+        const grpCustom = document.createElement('optgroup');
+        grpCustom.label = 'Profil Kustom Saya';
+        customProfiles.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = '★ ' + p.name;
+          grpCustom.appendChild(opt);
+        });
+        ui.profileSelect.appendChild(grpCustom);
+      }
+
+      ui.profileSelect.value = activeProfileId;
+      const selected = getAllProfiles().find(p => p.id === activeProfileId);
+      const isCustom = selected && !selected.builtin;
+      ui.btnDeleteProfile.disabled = !isCustom;
+      ui.profileTypeBadge.textContent = isCustom ? 'Profil Kustom' : 'Preset Bawaan';
+    }
+
+    function applyProfileObject(p, restartIfNeeded = true) {
+      currentSettings = {
+        ncLevel: p.ncLevel,
+        gain: p.gain,
+        bass: p.bass,
+        mid: p.mid,
+        treble: p.treble,
+        limiter: p.limiter
+      };
+      ui.slGain.value = p.gain;
+      ui.slBass.value = p.bass;
+      ui.slMid.value = p.mid;
+      ui.slTreble.value = p.treble;
+      ui.chkLimiter.checked = p.limiter;
+      updateNCButtonsUI();
+      applyParams(restartIfNeeded);
+    }
+
+    function updateNCButtonsUI() {
+      const cfg = NC_LEVELS[currentSettings.ncLevel];
+      ui.ncLabel.textContent = cfg.label;
+      ui.ncDesc.textContent = cfg.desc;
+      document.querySelectorAll('.nc-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.nc) === currentSettings.ncLevel);
+      });
+    }
+
+    async function applyParams(allowRestart = true) {
+      currentSettings.gain = parseFloat(ui.slGain.value);
+      currentSettings.bass = parseFloat(ui.slBass.value);
+      currentSettings.mid = parseFloat(ui.slMid.value);
+      currentSettings.treble = parseFloat(ui.slTreble.value);
+      currentSettings.limiter = ui.chkLimiter.checked;
+
+      ui.valGain.textContent = currentSettings.gain.toFixed(1) + 'x';
+      ui.valBass.textContent = fmtDb(currentSettings.bass);
+      ui.valMid.textContent = fmtDb(currentSettings.mid);
+      ui.valTreble.textContent = fmtDb(currentSettings.treble);
+
+      const cfg = NC_LEVELS[currentSettings.ncLevel];
+
+      // Restart stream mic HANYA jika status NC bawaan browser berubah (Off <-> On)
+      if (allowRestart && isMicActive && cfg.browserNC !== lastBrowserNC) {
+        stopMic();
+        await startMic();
+        return;
+      }
+
+      if (!audioCtx || !highpassNode) return;
+      const now = audioCtx.currentTime;
+
+      if (cfg.lowCutHz > 0) {
+        highpassNode.type = 'highpass';
+        highpassNode.frequency.setTargetAtTime(cfg.lowCutHz, now, 0.015);
+      } else {
+        highpassNode.type = 'allpass';
+      }
+
+      if (cfg.highCutHz > 0) {
+        lowpassNode.type = 'lowpass';
+        lowpassNode.frequency.setTargetAtTime(cfg.highCutHz, now, 0.015);
+      } else {
+        lowpassNode.type = 'allpass';
+      }
+
+      bassNode.gain.setTargetAtTime(currentSettings.bass, now, 0.015);
+      midNode.gain.setTargetAtTime(currentSettings.mid, now, 0.015);
+      trebleNode.gain.setTargetAtTime(currentSettings.treble, now, 0.015);
+      gainNode.gain.setTargetAtTime(currentSettings.gain, now, 0.015);
+
+      limiterNode.threshold.setTargetAtTime(currentSettings.limiter ? -3 : 0, now, 0.015);
+      limiterNode.ratio.setTargetAtTime(currentSettings.limiter ? 12 : 1, now, 0.015);
+
+      monitorGainNode.gain.setTargetAtTime(ui.chkMonitor.checked ? 1.0 : 0.0, now, 0.02);
+
+      if (cfg.gateDb === null) {
+        gateGainNode.gain.setTargetAtTime(1.0, now, 0.02);
+        ui.gatePill.textContent = 'Gate: Off';
+        ui.gatePill.className = 'gate-pill';
+      }
+    }
+
+    // --- AUDIO ENGINE ---
+    async function requestWakeLock() {
+      try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+    }
+    function releaseWakeLock() {
+      if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    }
+
+    async function createCaptureNode(ctx) {
+      if (ctx.audioWorklet && window.Blob && window.URL) {
+        try {
+          const code = `
+            class DualCaptureProcessor extends AudioWorkletProcessor {
+              process(inputs) {
+                const input = inputs[0];
+                if (input && input.length >= 2) {
+                  const dry = new Float32Array(input[0]);
+                  const wet = new Float32Array(input[1]);
+                  this.port.postMessage({ dry, wet }, [dry.buffer, wet.buffer]);
+                }
+                return true;
+              }
+            }
+            registerProcessor('dual-capture-v2', DualCaptureProcessor);
+          `;
+          const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+          await ctx.audioWorklet.addModule(url);
+          URL.revokeObjectURL(url);
+          const node = new AudioWorkletNode(ctx, 'dual-capture-v2', {
+            numberOfInputs: 1, numberOfOutputs: 1, channelCount: 2, channelCountMode: 'explicit'
+          });
+          node.port.onmessage = (e) => handleAudioChunk(e.data.dry, e.data.wet);
+          return node;
+        } catch (err) { console.warn('Fallback ScriptProcessorNode:', err); }
+      }
+      const sp = ctx.createScriptProcessor(2048, 2, 1);
+      sp.onaudioprocess = (e) => {
+        if (!isRecording) return;
+        handleAudioChunk(
+          new Float32Array(e.inputBuffer.getChannelData(0)),
+          new Float32Array(e.inputBuffer.getChannelData(1))
+        );
+      };
+      return sp;
+    }
+
+    function handleAudioChunk(dry, wet) {
+      if (!isRecording || !audioCtx) return;
+      dryChunks.push(dry);
+      wetChunks.push(wet);
+      recordedSamples += dry.length;
+      const sec = recordedSamples / audioCtx.sampleRate;
+      ui.recTimer.textContent = `${Math.min(sec, MAX_REC_SEC).toFixed(1)} / ${MAX_REC_SEC}.0s`;
+      ui.progressBar.style.width = Math.min(100, (sec / MAX_REC_SEC) * 100) + '%';
+      if (sec >= MAX_REC_SEC) stopRecording();
+    }
+
+    async function startMic() {
+      showError('');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError('Akses mikrofon diblokir browser. Pastikan dibuka lewat HTTPS.');
+        return;
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+        const cfg = NC_LEVELS[currentSettings.ncLevel];
+        lastBrowserNC = cfg.browserNC;
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            noiseSuppression: cfg.browserNC,
+            echoCancellation: false,
+            autoGainControl: false,
+            channelCount: 1
+          },
+          video: false
+        });
+
+        sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+
+        highpassNode = audioCtx.createBiquadFilter();
+        highpassNode.Q.value = 0.707;
+
+        lowpassNode = audioCtx.createBiquadFilter();
+        lowpassNode.Q.value = 0.707;
+
+        bassNode = audioCtx.createBiquadFilter();
+        bassNode.type = 'lowshelf'; bassNode.frequency.value = 150;
+
+        midNode = audioCtx.createBiquadFilter();
+        midNode.type = 'peaking'; midNode.frequency.value = 1500; midNode.Q.value = 1.0;
+
+        trebleNode = audioCtx.createBiquadFilter();
+        trebleNode.type = 'highshelf'; trebleNode.frequency.value = 5000;
+
+        gainNode = audioCtx.createGain();
+
+        limiterNode = audioCtx.createDynamicsCompressor();
+        limiterNode.knee.value = 6; limiterNode.attack.value = 0.003; limiterNode.release.value = 0.1;
+
+        preGateAnalyser = audioCtx.createAnalyser();
+        preGateAnalyser.fftSize = 512;
+
+        gateGainNode = audioCtx.createGain();
+        gateGainNode.gain.value = 1.0;
+
+        postGateAnalyser = audioCtx.createAnalyser();
+        postGateAnalyser.fftSize = 512;
+
+        monitorGainNode = audioCtx.createGain();
+        monitorGainNode.gain.value = 0;
+
+        // Rantai DSP: Source -> LowCut -> HighCut -> EQ -> Gain -> Limiter -> PreGate -> GateGain -> PostGate
+        sourceNode.connect(highpassNode);
+        highpassNode.connect(lowpassNode);
+        lowpassNode.connect(bassNode);
+        bassNode.connect(midNode);
+        midNode.connect(trebleNode);
+        trebleNode.connect(gainNode);
+        gainNode.connect(limiterNode);
+        limiterNode.connect(preGateAnalyser);
+        preGateAnalyser.connect(gateGainNode);
+        gateGainNode.connect(postGateAnalyser);
+
+        gateGainNode.connect(monitorGainNode);
+        monitorGainNode.connect(audioCtx.destination);
+
+        // Capture ganda: Ch 0 = Dry (Before), Ch 1 = Wet (After Gate & DSP)
+        mergerNode = audioCtx.createChannelMerger(2);
+        sourceNode.connect(mergerNode, 0, 0);
+        gateGainNode.connect(mergerNode, 0, 1);
+
+        captureNode = await createCaptureNode(audioCtx);
+        silentGainNode = audioCtx.createGain();
+        silentGainNode.gain.value = 0;
+        mergerNode.connect(captureNode);
+        captureNode.connect(silentGainNode);
+        silentGainNode.connect(audioCtx.destination);
+
+        isMicActive = true;
+        applyParams(false);
+        await requestWakeLock();
+
+        ui.statusBadge.textContent = 'Mic Aktif';
+        ui.statusBadge.classList.add('live');
+        ui.btnToggleMic.textContent = 'Matikan Mikrofon';
+        ui.btnToggleMic.classList.add('danger');
+        ui.btnRecord.disabled = false;
+        ui.infoText.textContent = `Input ${audioCtx.sampleRate} Hz → 24 kHz Mono (NC: ${cfg.label})`;
+
+        processMeterAndGate();
+      } catch (err) {
+        showError('Gagal mengakses mikrofon: ' + (err.message || err.name));
+        stopMic();
+      }
+    }
+
+    function stopMic() {
+      if (isRecording) stopRecording();
+      isMicActive = false;
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+      if (captureNode) { try { captureNode.disconnect(); } catch (_) {} captureNode = null; }
+      if (sourceNode) { try { sourceNode.disconnect(); } catch (_) {} sourceNode = null; }
+      releaseWakeLock();
+
+      ui.vuBar.style.width = '0%';
+      ui.dbText.textContent = '-∞ dB';
+      ui.gatePill.textContent = 'Gate: Off';
+      ui.gatePill.className = 'gate-pill';
+      ui.statusBadge.textContent = 'Mic Mati';
+      ui.statusBadge.classList.remove('live');
+      ui.btnToggleMic.textContent = 'Aktifkan Mikrofon';
+      ui.btnToggleMic.classList.remove('danger');
+      ui.btnRecord.disabled = true;
+    }
+
+    function calcDb(analyser) {
+      const buf = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      return rms > 0.00001 ? 20 * Math.log10(rms) : -100;
+    }
+
+    function processMeterAndGate() {
+      if (!isMicActive || !audioCtx) return;
+
+      // 1. Proses Noise Gate berdasarkan sinyal Pre-Gate
+      const cfg = NC_LEVELS[currentSettings.ncLevel];
+      if (cfg.gateDb !== null) {
+        const preDb = calcDb(preGateAnalyser);
+        const nowMs = performance.now();
+        const nowAudio = audioCtx.currentTime;
+
+        if (preDb >= cfg.gateDb) {
+          gateLastOpenTime = nowMs;
+          if (!gateOpen) {
+            gateOpen = true;
+            gateGainNode.gain.setTargetAtTime(1.0, nowAudio, 0.012); // Attack cepat 12ms
+          }
+        } else if (gateOpen && (nowMs - gateLastOpenTime > 180)) { // Hold 180ms agar kata tidak terpotong
+          gateOpen = false;
+          gateGainNode.gain.setTargetAtTime(cfg.gateFloor, nowAudio, 0.08); // Release halus 80ms
+        }
+
+        ui.gatePill.textContent = gateOpen ? 'Gate: Terbuka' : 'Gate: Meredam';
+        ui.gatePill.className = 'gate-pill ' + (gateOpen ? 'open' : 'closed');
+      }
+
+      // 2. Update VU Meter berdasarkan sinyal Post-Gate
+      const postDb = calcDb(postGateAnalyser);
+      const pct = Math.max(0, Math.min(100, ((postDb + 60) / 60) * 100));
+      ui.vuBar.style.width = pct + '%';
+      ui.dbText.textContent = postDb <= -60 ? '-∞ dB' : postDb.toFixed(1) + ' dB';
+
+      animId = requestAnimationFrame(processMeterAndGate);
+    }
+
+    // --- REKAM 10 DETIK ---
+    function startRecording() {
+      if (!isMicActive) return;
+      dryChunks = []; wetChunks = []; recordedSamples = 0;
+      isRecording = true;
+      ui.btnRecord.textContent = 'Hentikan Rekaman';
+      ui.progressWrap.style.display = 'block';
+      ui.progressBar.style.width = '0%';
+      ui.recTimer.textContent = `0.0 / ${MAX_REC_SEC}.0s`;
+    }
+
+    function stopRecording() {
+      if (!isRecording) return;
+      isRecording = false;
+      ui.btnRecord.textContent = 'Mulai Rekam Tes (10 Detik)';
+      ui.progressWrap.style.display = 'none';
+      if (recordedSamples === 0) return;
+
+      const dry24k = downsample(mergeFloat32(dryChunks, recordedSamples), audioCtx.sampleRate, TARGET_RATE);
+      const wet24k = downsample(mergeFloat32(wetChunks, recordedSamples), audioCtx.sampleRate, TARGET_RATE);
+
+      if (dryUrl) URL.revokeObjectURL(dryUrl);
+      if (wetUrl) URL.revokeObjectURL(wetUrl);
+      dryUrl = URL.createObjectURL(encodeWAV(dry24k, TARGET_RATE));
+      wetUrl = URL.createObjectURL(encodeWAV(wet24k, TARGET_RATE));
+
+      ui.audioDry.src = dryUrl; ui.dlDry.href = dryUrl;
+      ui.audioWet.src = wetUrl; ui.dlWet.href = wetUrl;
+      ui.resultBox.style.display = 'flex';
+    }
+
+    function mergeFloat32(chunks, totalLen) {
+      const out = new Float32Array(totalLen);
+      let off = 0;
+      for (const c of chunks) { out.set(c, off); off += c.length; }
+      return out;
+    }
+
+    function downsample(buffer, inRate, outRate) {
+      if (outRate >= inRate) return buffer;
+      const ratio = inRate / outRate;
+      const newLen = Math.floor(buffer.length / ratio);
+      const res = new Float32Array(newLen);
+      let offRes = 0, offBuf = 0;
+      while (offRes < newLen) {
+        const nextOff = Math.round((offRes + 1) * ratio);
+        let acc = 0, cnt = 0;
+        for (let i = offBuf; i < nextOff && i < buffer.length; i++) { acc += buffer[i]; cnt++; }
+        res[offRes++] = cnt > 0 ? acc / cnt : 0;
+        offBuf = nextOff;
+      }
+      return res;
+    }
+
+    function encodeWAV(samples, sampleRate) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true);
+      ws(8, 'WAVE'); ws(12, 'fmt '); view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      ws(36, 'data'); view.setUint32(40, samples.length * 2, true);
+      let off = 44;
+      for (let i = 0; i < samples.length; i++, off += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    // --- EVENT LISTENERS ---
+    ui.btnToggleMic.addEventListener('click', () => isMicActive ? stopMic() : startMic());
+    ui.btnRecord.addEventListener('click', () => isRecording ? stopRecording() : startRecording());
+
+    document.querySelectorAll('.nc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSettings.ncLevel = Number(btn.dataset.nc);
+        updateNCButtonsUI();
+        applyParams(true);
+      });
+    });
+
+    [ui.chkLimiter, ui.chkMonitor, ui.slGain, ui.slBass, ui.slMid, ui.slTreble]
+      .forEach(el => el.addEventListener('input', () => applyParams(false)));
+
+    ui.profileSelect.addEventListener('change', () => {
+      const chosen = getAllProfiles().find(p => p.id === ui.profileSelect.value);
+      if (!chosen) return;
+      activeProfileId = chosen.id;
+      applyProfileObject(chosen, true);
+      renderProfileDropdown();
+      saveStorage();
+      showToast(`Profil "${chosen.name}" aktif`);
+    });
+
+    ui.btnSaveProfile.addEventListener('click', () => {
+      const rawName = ui.profileNameInput.value.trim();
+      const selected = getAllProfiles().find(p => p.id === activeProfileId);
+
+      // Jika kotak nama kosong & sedang memilih profil kustom -> update profil tsb
+      if (!rawName && selected && !selected.builtin) {
+        Object.assign(selected, currentSettings);
+        saveStorage();
+        showToast(`Profil "${selected.name}" diperbarui`);
+        return;
+      }
+
+      if (!rawName) {
+        showToast('Ketik nama profil baru terlebih dahulu');
+        ui.profileNameInput.focus();
+        return;
+      }
+
+      // Cek apakah nama profil kustom sudah ada (timpa) atau buat baru
+      const existing = customProfiles.find(p => p.name.toLowerCase() === rawName.toLowerCase());
+      if (existing) {
+        Object.assign(existing, currentSettings);
+        activeProfileId = existing.id;
+        showToast(`Profil "${existing.name}" diperbarui`);
+      } else {
+        const newProf = {
+          id: 'custom_' + Date.now(),
+          name: rawName,
+          builtin: false,
+          ...currentSettings
+        };
+        customProfiles.push(newProf);
+        activeProfileId = newProf.id;
+        showToast(`Profil "${rawName}" tersimpan`);
+      }
+
+      ui.profileNameInput.value = '';
+      renderProfileDropdown();
+      saveStorage();
+    });
+
+    ui.btnDeleteProfile.addEventListener('click', () => {
+      const idx = customProfiles.findIndex(p => p.id === activeProfileId);
+      if (idx === -1) return;
+      const deletedName = customProfiles[idx].name;
+      customProfiles.splice(idx, 1);
+      activeProfileId = BUILTIN_PROFILES[0].id;
+      applyProfileObject(BUILTIN_PROFILES[0], true);
+      renderProfileDropdown();
+      saveStorage();
+      showToast(`Profil "${deletedName}" dihapus`);
+    });
+
+    // Inisialisasi awal
+    loadStorage();
+  </script>
+</body>
+</html>
