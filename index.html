@@ -3,496 +3,991 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ESPMic Web Studio v2 — NC 4-Level & Profil</title>
+  <title>Phone2Mic Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
+    /* Hallmark · shape: app screen · genre: atmospheric · theme: custom (dark recording studio) · v2.0.0 */
+    /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · cut nested boxes and multi-row profile forms into compact toggle rows and a touch-native 6-fader vertical EQ */
     :root {
-      --bg: #0f1115;
-      --card: #181c24;
-      --border: #272d3a;
-      --text: #eef1f6;
-      --muted: #939db0;
-      --accent: #3b82f6;
-      --danger: #ef4444;
-      --success: #22c55e;
-      --warn: #f59e0b;
+      --color-paper: oklch(14.5% 0.012 258);
+      --color-paper-2: oklch(19% 0.014 258);
+      --color-paper-3: oklch(24% 0.016 258);
+      --color-well: oklch(11.5% 0.012 258);
+      --color-ink: oklch(95.5% 0.008 255);
+      --color-ink-2: oklch(80% 0.012 255);
+      --color-muted: oklch(62% 0.014 255);
+      --color-rule: oklch(28% 0.015 258);
+      --color-accent: oklch(60% 0.215 24);
+      --color-accent-hi: oklch(66% 0.22 24);
+      --color-accent-soft: oklch(60% 0.215 24 / 0.18);
+      --color-accent-ink: oklch(98% 0.005 24);
+      --color-focus: oklch(72% 0.19 24);
+      --color-live: oklch(72% 0.16 150);
+      --color-live-soft: oklch(72% 0.16 150 / 0.16);
+      --color-warn: oklch(76% 0.15 78);
+      --color-warn-soft: oklch(76% 0.15 78 / 0.16);
+      --color-spec-bg-top: oklch(34% 0.11 262);
+      --color-spec-bg-bot: oklch(18% 0.045 258);
+      --color-spec-fill: oklch(64% 0.185 248);
+      --color-spec-line: oklch(86% 0.10 230);
+      --color-cap-hi: oklch(92% 0.006 255);
+      --color-cap-mid: oklch(76% 0.008 255);
+      --color-cap-lo: oklch(54% 0.01 255);
+      --color-cap-line: oklch(32% 0.01 255);
+
+      --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      --space-3xs: 2px;
+      --space-2xs: 4px;
+      --space-xs: 8px;
+      --space-sm: 12px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 40px;
+
+      --radius-card: 18px;
+      --radius-row: 14px;
+      --radius-ctrl: 10px;
+      --radius-pill: 999px;
+
+      --dur-micro: 120ms;
+      --dur-short: 200ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
       display: flex;
       justify-content: center;
+      padding: var(--space-md) var(--space-md) var(--space-xl);
+      min-height: 100dvh;
     }
+
     .app {
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding-bottom: 36px;
+      gap: var(--space-sm);
     }
-    header {
+
+    /* Header */
+    .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-    }
-    h1 { font-size: 1.15rem; margin: 0; letter-spacing: -0.01em; }
-    .badge {
-      font-size: 0.72rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: #232834;
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-    .badge.live { background: rgba(34, 197, 94, 0.15); color: var(--success); border-color: rgba(34, 197, 94, 0.4); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .card-title {
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      display: flex;
       justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-2xs) 0;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--color-ink);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .status-btn {
+      display: inline-flex;
       align-items: center;
-    }
-    .btn {
-      width: 100%;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      transition: opacity 0.15s, background 0.15s;
-    }
-    .btn:active { opacity: 0.85; }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn.danger { background: var(--danger); }
-    .btn.rec { background: #dc2626; }
-    .btn.secondary { background: #262c3a; color: var(--text); font-size: 0.82rem; padding: 9px 10px; }
-    .btn.outline-danger {
-      background: rgba(239, 68, 68, 0.12);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      font-size: 0.82rem;
-      padding: 9px 10px;
-    }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row > * { flex: 1; }
-    .row > .shrink { flex: 0 0 auto; width: auto; }
-
-    select, input[type="text"] {
-      width: 100%;
-      background: #10131a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-    select:focus, input[type="text"]:focus { border-color: var(--accent); }
-
-    .vu-wrap {
-      width: 100%;
-      height: 16px;
-      background: #0b0d11;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .vu-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--success) 0%, var(--warn) 75%, var(--danger) 95%);
-      transition: width 0.04s linear;
-    }
-    .meter-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .gate-pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #232834;
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-    .gate-pill.open { background: rgba(34, 197, 94, 0.16); color: var(--success); }
-    .gate-pill.closed { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
-
-    /* 4-Level NC Selector */
-    .nc-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .nc-btn {
-      background: #11141c;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 9px 4px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
-    }
-    .nc-btn.active {
-      background: rgba(59, 130, 246, 0.18);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .nc-desc {
-      font-size: 0.76rem;
-      color: var(--muted);
-      background: #11141b;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      line-height: 1.4;
-    }
-
-    .toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 2px 0;
-    }
-    .toggle-label { font-size: 0.88rem; }
-    .toggle-sub { font-size: 0.73rem; color: var(--muted); display: block; margin-top: 2px; }
-    input[type="checkbox"].switch {
-      appearance: none;
-      width: 44px;
-      height: 24px;
-      background: #2b3242;
-      border-radius: 999px;
-      position: relative;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.2s;
-    }
-    input[type="checkbox"].switch::after {
-      content: "";
-      position: absolute;
-      top: 3px; left: 3px;
-      width: 18px; height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      transition: transform 0.2s;
-    }
-    input[type="checkbox"].switch:checked { background: var(--accent); }
-    input[type="checkbox"].switch:checked::after { transform: translateX(20px); }
-
-    .slider-group { display: flex; flex-direction: column; gap: 3px; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 0.84rem; }
-    .slider-val { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
-    input[type="range"] { width: 100%; accent-color: var(--accent); height: 24px; cursor: pointer; }
-
-    .progress-wrap {
-      width: 100%;
-      height: 6px;
-      background: #0b0d11;
-      border-radius: 4px;
-      overflow: hidden;
-      display: none;
-    }
-    .progress-bar { height: 100%; width: 0%; background: var(--danger); transition: width 0.1s linear; }
-    .result-box {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
-    }
-    .track {
-      background: #11141b;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .track-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-rule);
+      background: var(--color-paper-2);
+      color: var(--color-ink-2);
+      font-family: var(--font-body);
       font-size: 0.82rem;
       font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
     }
-    .track-head a { color: var(--accent); text-decoration: none; font-size: 0.78rem; font-weight: 500; }
-    audio { width: 100%; height: 36px; }
+
+    .status-btn.is-live {
+      background: var(--color-live-soft);
+      border-color: var(--color-live);
+      color: var(--color-live);
+    }
+
+    .status-btn.is-rec {
+      background: var(--color-accent-soft);
+      border-color: var(--color-accent);
+      color: var(--color-accent-hi);
+    }
+
+    button:focus-visible, input:focus-visible, [role="slider"]:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
 
     .alert {
       display: none;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fecaca;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      line-height: 1.4;
+      padding: var(--space-sm);
+      border-radius: var(--radius-row);
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent);
+      color: var(--color-ink);
+      font-size: 0.84rem;
     }
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid #334155;
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      opacity: 0;
+
+    /* Section 1: Recording & Waveform Studio (Screenshot 2) */
+    .stage {
+      background: var(--color-paper-2);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-card);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .timer {
+      font-family: var(--font-mono);
+      font-size: 2.75rem;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink);
+    }
+
+    .quality-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--radius-ctrl);
+      background: var(--color-paper-3);
+      color: var(--color-accent-hi);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .wave-wrap {
+      width: 100%;
+      height: 104px;
+      position: relative;
+      border-radius: var(--radius-row);
+      background: var(--color-well);
+      border: 1px solid var(--color-rule);
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    #waveCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wave-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gate-tag {
+      font-weight: 600;
+      color: var(--color-muted);
+    }
+    .gate-tag.is-open { color: var(--color-live); }
+    .gate-tag.is-closed { color: var(--color-warn); }
+
+    /* Playback bar (muncul setelah ada rekaman) */
+    .playbar {
+      width: 100%;
+      display: none;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs);
+      border-radius: var(--radius-row);
+      background: var(--color-well);
+      border: 1px solid var(--color-rule);
+    }
+
+    .playbar.is-ready {
+      display: flex;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--color-rule);
+      background: var(--color-paper-2);
+      color: var(--color-ink);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .icon-btn:active { transform: translateY(1px); }
+    .icon-btn.is-active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .ab-switch {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--color-paper-2);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-ctrl);
+      padding: var(--space-3xs);
+      gap: var(--space-3xs);
+    }
+
+    .ab-btn {
+      min-height: 34px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--color-muted);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .ab-btn.is-active {
+      background: var(--color-paper-3);
+      color: var(--color-ink);
+    }
+
+    .ab-btn.is-active[data-ab="after"] {
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    /* Tombol Mic Merah Bulat (Screenshot 2) */
+    .rec-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+      padding-top: var(--space-2xs);
+    }
+
+    .rec-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: var(--radius-pill);
+      border: 0;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 8px 22px oklch(60% 0.215 24 / 0.35);
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .rec-btn:hover { background: var(--color-accent-hi); }
+    .rec-btn:active { transform: scale(0.95); }
+
+    .rec-btn.is-recording::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--color-accent);
+      animation: recPulse 1.4s var(--ease-out) infinite;
       pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 99;
+    }
+
+    @keyframes recPulse {
+      0% { transform: scale(0.96); opacity: 0.85; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+
+    .rec-hint {
+      font-size: 0.78rem;
+      color: var(--color-muted);
+      text-align: center;
+    }
+
+    /* Section 2: Compact Toggle Rows (Screenshot 2) */
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .toggle-pill {
+      background: var(--color-paper-2);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-row);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .toggle-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .toggle-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .toggle-sub {
+      font-size: 0.76rem;
+      color: var(--color-muted);
+    }
+
+    /* Red iOS-style switch (Screenshot 2) */
+    input[type="checkbox"].red-switch {
+      appearance: none;
+      width: 48px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--color-paper-3);
+      border: 1px solid var(--color-rule);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    input[type="checkbox"].red-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-pill);
+      background: var(--color-muted);
+      transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    input[type="checkbox"].red-switch:checked {
+      background: var(--color-paper-3);
+      border-color: var(--color-accent);
+    }
+
+    input[type="checkbox"].red-switch:checked::after {
+      transform: translateX(20px);
+      background: var(--color-accent);
+    }
+
+    .nc-levels {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-2xs);
+      padding-top: var(--space-2xs);
+    }
+
+    .nc-chip {
+      min-height: 32px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--color-rule);
+      background: var(--color-well);
+      color: var(--color-muted);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .nc-chip.is-active {
+      background: var(--color-accent-soft);
+      border-color: var(--color-accent);
+      color: var(--color-ink);
+    }
+
+    .mini-toggles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .mini-toggles .toggle-pill {
+      padding: var(--space-sm);
+    }
+
+    /* Section 3: Graphic EQ Mixer (Screenshot 3) */
+    .eq-card {
+      background: var(--color-paper-2);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-card);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .eq-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .eq-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--color-ink);
+      margin: 0;
+    }
+
+    .eq-sub {
+      font-size: 0.76rem;
+      color: var(--color-muted);
+    }
+
+    /* Live Frequency Spectrum + EQ Curve Box (Screenshot 3) */
+    .spec-box {
+      width: 100%;
+      height: 112px;
+      border-radius: var(--radius-row);
+      overflow: hidden;
+      border: 1px solid var(--color-rule);
+      background: linear-gradient(180deg, var(--color-spec-bg-top), var(--color-spec-bg-bot));
+      position: relative;
+    }
+
+    #specCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 6 Vertical Faders */
+    .faders {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-2xs);
+      align-items: center;
+      user-select: none;
+    }
+
+    .fader-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .fader-val {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--color-ink-2);
+      font-variant-numeric: tabular-nums;
+      min-height: 18px;
+    }
+
+    .fader-val.is-mod {
+      color: var(--color-accent-hi);
+    }
+
+    .fader-track {
+      width: 44px;
+      height: 140px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .fader-slot {
+      width: 6px;
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--color-well);
+      border: 1px solid var(--color-rule);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fader-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent);
+      transform-origin: bottom;
+      transform: scaleY(0.5);
+      pointer-events: none;
+    }
+
+    .fader-zero {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 1px;
+      background: var(--color-rule);
+      pointer-events: none;
+    }
+
+    /* Machined metallic fader cap (Screenshot 3) */
+    .fader-cap {
+      position: absolute;
+      bottom: 0;
+      width: 30px;
+      height: 18px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--color-cap-hi) 0%, var(--color-cap-mid) 55%, var(--color-cap-lo) 100%);
+      border: 1px solid var(--color-cap-line);
+      box-shadow: 0 3px 8px oklch(5% 0.01 258 / 0.55);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fader-cap::after {
+      content: "";
+      width: 16px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--color-cap-line);
+    }
+
+    .fader-lbl {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--color-muted);
       white-space: nowrap;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .note { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
+
+    /* Compact Preset & Profile Bar (bawah EQ, Screenshot 3) */
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-top: 1px solid var(--color-rule);
+      padding-top: var(--space-sm);
+    }
+
+    .preset-scroll {
+      flex: 1;
+      display: flex;
+      gap: var(--space-xs);
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: var(--space-3xs) 0;
+    }
+
+    .preset-scroll::-webkit-scrollbar { display: none; }
+
+    .preset-pill {
+      min-height: 34px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-rule);
+      background: var(--color-well);
+      color: var(--color-muted);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .preset-pill.is-active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .preset-actions {
+      display: flex;
+      gap: var(--space-2xs);
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--color-rule);
+      background: var(--color-well);
+      color: var(--color-ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .mini-icon-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .mini-icon-btn.is-danger {
+      color: var(--color-accent-hi);
+    }
+
+    /* Inline Save Profile Drawer */
+    .save-drawer {
+      display: none;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .save-drawer.is-open {
+      display: flex;
+    }
+
+    .save-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--color-rule);
+      background: var(--color-well);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+    }
+
+    .save-btn {
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      border-radius: var(--radius-ctrl);
+      border: 0;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: var(--space-md);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--color-paper-3);
+      color: var(--color-ink);
+      border: 1px solid var(--color-rule);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      z-index: 500;
+      white-space: nowrap;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>ESPMic Web Studio</h1>
-      <span id="statusBadge" class="badge">Mic Mati</span>
+  <main class="app">
+    <header class="topbar">
+      <h1 class="brand">Phone2Mic Studio</h1>
+      <button id="btnLiveMic" class="status-btn" type="button" title="Aktifkan/Matikan Live Mic">
+        <span id="statusText">Mic Mati</span>
+      </button>
     </header>
 
-    <div id="errorBox" class="alert"></div>
+    <div id="errorBox" class="alert" role="alert"></div>
 
-    <!-- KONTROL UTAMA & VU METER -->
-    <div class="card">
-      <div class="card-title">
-        <span>Level Audio (After DSP)</span>
+    <!-- DECK REKAM & SPEKTRUM GELOMBANG -->
+    <section class="stage" aria-label="Perekam dan pemutar uji suara">
+      <div id="timerDisplay" class="timer">00:00</div>
+      <div id="qualityChip" class="quality-chip">24 kHz Mono</div>
+
+      <div id="waveWrap" class="wave-wrap" aria-label="Spektrum suara hasil rekam">
+        <canvas id="waveCanvas" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="wave-meta">
         <span id="dbText">-∞ dB</span>
+        <span id="gateTag" class="gate-tag">Gate: Off</span>
       </div>
-      <div class="vu-wrap"><div id="vuBar" class="vu-bar"></div></div>
-      <div class="meter-meta">
-        <span id="infoText">Target: 24 kHz 16-bit Mono (ESP32-S2)</span>
-        <span id="gatePill" class="gate-pill">Gate: Off</span>
-      </div>
-      <button id="btnToggleMic" class="btn">Aktifkan Mikrofon</button>
-    </div>
 
-    <!-- PROFIL EQ & NC (localStorage) -->
-    <div class="card">
-      <div class="card-title">
-        <span>Profil Setingan (Tersimpan Lokal)</span>
-        <span id="profileTypeBadge" style="font-size:0.7rem;color:#60a5fa;">Bawaan</span>
-      </div>
-      <div class="row">
-        <select id="profileSelect" aria-label="Pilih Profil"></select>
-        <button id="btnDeleteProfile" class="btn outline-danger shrink" disabled title="Hapus Profil Kustom">Hapus</button>
-      </div>
-      <div class="row">
-        <input id="profileNameInput" type="text" maxlength="28" placeholder="Nama profil baru (mis. Outdoor Motor)" />
-        <button id="btnSaveProfile" class="btn secondary shrink">Simpan</button>
-      </div>
-      <div class="note">Profil yang dipilih otomatis dimuat ulang saat halaman dibuka kembali & menjadi setingan yang dikirim ke ESP32-S2.</div>
-    </div>
+      <!-- KONTROL PLAYBACK REAL-TIME (BEFORE / AFTER) -->
+      <div id="playbar" class="playbar">
+        <button id="btnPlay" class="icon-btn" type="button" aria-label="Putar atau jeda rekaman">
+          <svg id="icoPlay" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="icoPause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
 
-    <!-- 4 TINGKAT NOISE CANCELLATION -->
-    <div class="card">
-      <div class="card-title">
-        <span>Tingkat Noise Cancellation</span>
-        <span id="ncLabel" style="color:#60a5fa;">1 — Ringan</span>
-      </div>
-      <div class="nc-grid">
-        <button class="nc-btn" data-nc="0">0. Off</button>
-        <button class="nc-btn active" data-nc="1">1. Ringan</button>
-        <button class="nc-btn" data-nc="2">2. Sedang</button>
-        <button class="nc-btn" data-nc="3">3. Kuat</button>
-      </div>
-      <div id="ncDesc" class="nc-desc"></div>
-
-      <div class="toggle-row">
-        <div>
-          <span class="toggle-label">Soft Limiter (Anti-Pecah)</span>
-          <span class="toggle-sub">Tahan suara agar tidak clipping saat keras</span>
+        <div class="ab-switch" role="group" aria-label="Mode dengar rekaman">
+          <button class="ab-btn is-active" type="button" data-ab="after">After DSP</button>
+          <button class="ab-btn" type="button" data-ab="before">Before</button>
         </div>
-        <input id="chkLimiter" type="checkbox" class="switch" checked />
+
+        <button id="btnLoop" class="icon-btn is-active" type="button" aria-label="Ulangi rekaman terus-menerus" title="Loop otomatis">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </button>
+
+        <button id="btnExportWav" class="icon-btn" type="button" aria-label="Unduh WAV 24 kHz" title="Unduh WAV 24 kHz">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
       </div>
 
-      <div class="toggle-row">
-        <div>
-          <span class="toggle-label">Live Monitor (Wajib Earphone)</span>
-          <span class="toggle-sub">Dengar hasil langsung — matikan jika pakai speaker</span>
-        </div>
-        <input id="chkMonitor" type="checkbox" class="switch" />
+      <!-- TOMBOL REKAM MIC MERAH -->
+      <div class="rec-area">
+        <button id="btnRecord" class="rec-btn" type="button" aria-label="Mulai atau hentikan rekaman uji">
+          <svg id="icoMic" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
+          </svg>
+          <svg id="icoStop" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none">
+            <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+          </svg>
+        </button>
+        <div id="recHint" class="rec-hint">Ketuk mic merah untuk tes rekam (maks. 10 detik)</div>
       </div>
-    </div>
+    </section>
 
-    <!-- 3-BAND EQ & GAIN -->
-    <div class="card">
-      <div class="card-title">3-Band EQ & Gain</div>
-      <div class="slider-group">
-        <div class="slider-head"><span>Gain (Volume)</span><span id="valGain" class="slider-val">1.2x</span></div>
-        <input id="slGain" type="range" min="0.4" max="3.0" step="0.1" value="1.2" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-head"><span>Bass (150 Hz)</span><span id="valBass" class="slider-val">+1 dB</span></div>
-        <input id="slBass" type="range" min="-12" max="12" step="1" value="1" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-head"><span>Mid / Vokal (1.5 kHz)</span><span id="valMid" class="slider-val">+1 dB</span></div>
-        <input id="slMid" type="range" min="-12" max="12" step="1" value="1" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-head"><span>Treble / Jernih (5 kHz)</span><span id="valTreble" class="slider-val">+2 dB</span></div>
-        <input id="slTreble" type="range" min="-12" max="12" step="1" value="2" />
-      </div>
-    </div>
-
-    <!-- TES REKAM 10 DETIK -->
-    <div class="card">
-      <div class="card-title">
-        <span>Tes Rekam 10 Detik (Before vs After)</span>
-        <span id="recTimer">0.0 / 10.0s</span>
-      </div>
-      <button id="btnRecord" class="btn rec" disabled>Mulai Rekam Tes (10 Detik)</button>
-      <div id="progressWrap" class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
-      <div class="note">Bandingkan hasil olahan profil aktif (After) dengan suara mentah (Before) sebelum menyimpan profil.</div>
-
-      <div id="resultBox" class="result-box">
-        <div class="track">
-          <div class="track-head">
-            <span style="color:#4ade80">AFTER (Profil Aktif)</span>
-            <a id="dlWet" download="tes-after-24khz.wav">Unduh WAV</a>
+    <!-- TOGGLE RINGKAS (NOISE REDUCTION, LIMITER, MONITOR) -->
+    <section class="toggles" aria-label="Kontrol pemrosesan suara">
+      <div class="toggle-pill">
+        <div class="toggle-top">
+          <div class="toggle-info">
+            <span class="toggle-title">Noise Reduction</span>
+            <span id="ncDesc" class="toggle-sub">Ringan (Low-Cut 85 Hz, Gate -50 dB)</span>
           </div>
-          <audio id="audioWet" controls playsinline></audio>
+          <input id="chkNR" type="checkbox" class="red-switch" checked aria-label="Aktifkan Noise Reduction" />
         </div>
-        <div class="track">
-          <div class="track-head">
-            <span style="color:#939db0">BEFORE (Mentah / Bypass DSP)</span>
-            <a id="dlDry" download="tes-before-24khz.wav">Unduh WAV</a>
-          </div>
-          <audio id="audioDry" controls playsinline></audio>
+        <div class="nc-levels" role="group" aria-label="Tingkat Noise Reduction">
+          <button class="nc-chip" type="button" data-nc="0">Off</button>
+          <button class="nc-chip is-active" type="button" data-nc="1">Ringan</button>
+          <button class="nc-chip" type="button" data-nc="2">Sedang</button>
+          <button class="nc-chip" type="button" data-nc="3">Kuat</button>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div id="toast" class="toast"></div>
+      <div class="mini-toggles">
+        <div class="toggle-pill">
+          <div class="toggle-top">
+            <div class="toggle-info">
+              <span class="toggle-title">Limiter</span>
+              <span class="toggle-sub">Anti pecah</span>
+            </div>
+            <input id="chkLimiter" type="checkbox" class="red-switch" checked aria-label="Soft Limiter" />
+          </div>
+        </div>
+
+        <div class="toggle-pill">
+          <div class="toggle-top">
+            <div class="toggle-info">
+              <span class="toggle-title">Monitor</span>
+              <span class="toggle-sub">Earphone</span>
+            </div>
+            <input id="chkMonitor" type="checkbox" class="red-switch" aria-label="Live Monitor Earphone" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EQUALIZER VERTIKAL + SPEKTRUM + PROFIL RINGKAS -->
+    <section class="eq-card" aria-label="Equalizer grafis dan profil">
+      <div class="eq-head">
+        <div>
+          <h2 class="eq-title">Vocal Equalizer</h2>
+          <div class="eq-sub">Geser fader saat playback untuk dengar perubahan langsung</div>
+        </div>
+      </div>
+
+      <div class="spec-box">
+        <canvas id="specCanvas" aria-hidden="true"></canvas>
+      </div>
+
+      <div id="fadersGrid" class="faders"></div>
+
+      <div class="preset-strip">
+        <div id="presetScroll" class="preset-scroll" role="group" aria-label="Pilihan preset dan profil tersimpan"></div>
+        <div class="preset-actions">
+          <button id="btnToggleSave" class="mini-icon-btn" type="button" aria-label="Simpan profil baru" title="Simpan profil">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+            </svg>
+          </button>
+          <button id="btnResetEq" class="mini-icon-btn" type="button" aria-label="Reset EQ ke 0 dB" title="Reset EQ">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+          </button>
+          <button id="btnDeleteProfile" class="mini-icon-btn is-danger" type="button" aria-label="Hapus profil kustom" title="Hapus profil kustom" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="saveDrawer" class="save-drawer">
+        <input id="profileNameInput" class="save-input" type="text" maxlength="24" placeholder="Nama profil (mis. Outdoor Motor)" aria-label="Nama profil baru" />
+        <button id="btnSaveConfirm" class="save-btn" type="button">Simpan</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     const TARGET_RATE = 24000;
     const MAX_REC_SEC = 10;
-    const STORAGE_PROFILES_KEY = 'espmic_profiles_v2';
-    const STORAGE_ACTIVE_KEY = 'espmic_active_profile_v2';
+    const STORAGE_PROFILES_KEY = 'phone2mic_profiles_v3';
+    const STORAGE_ACTIVE_KEY = 'phone2mic_active_v3';
 
-    // Konfigurasi 4 Tingkat Noise Cancellation
+    const BANDS = [
+      { key: 'gain', label: 'Gain', min: 0.4, max: 2.6, step: 0.1, def: 1.2, isGain: true },
+      { key: 'eq0',  label: '80',   min: -12, max: 12,  step: 1,   def: 0,   freq: 80,   type: 'lowshelf' },
+      { key: 'eq1',  label: '250',  min: -12, max: 12,  step: 1,   def: 0,   freq: 250,  type: 'peaking', q: 1.2 },
+      { key: 'eq2',  label: '1K',   min: -12, max: 12,  step: 1,   def: 0,   freq: 1000, type: 'peaking', q: 1.2 },
+      { key: 'eq3',  label: '3.5K', min: -12, max: 12,  step: 1,   def: 0,   freq: 3500, type: 'peaking', q: 1.2 },
+      { key: 'eq4',  label: '8K',   min: -12, max: 12,  step: 1,   def: 0,   freq: 8000, type: 'highshelf' }
+    ];
+
     const NC_LEVELS = {
-      0: {
-        label: '0 — Off',
-        browserNC: false,
-        lowCutHz: 0,
-        highCutHz: 0,
-        gateDb: null,
-        gateFloor: 1.0,
-        desc: 'NC Browser MATI • Tanpa Low-Cut, High-Cut & Noise Gate. Paling natural untuk ruangan sepi.'
-      },
-      1: {
-        label: '1 — Ringan',
-        browserNC: true,
-        lowCutHz: 85,
-        highCutHz: 0,
-        gateDb: -50,
-        gateFloor: 0.16,
-        desc: 'NC Browser ON • Low-Cut 85 Hz • Noise Gate Halus (-50 dB). Cocok untuk indoor/kipas pelan.'
-      },
-      2: {
-        label: '2 — Sedang',
-        browserNC: true,
-        lowCutHz: 110,
-        highCutHz: 10000,
-        gateDb: -42,
-        gateFloor: 0.08,
-        desc: 'NC Browser ON • Low-Cut 110 Hz • High-Cut 10 kHz • Gate Sedang (-42 dB). Cocok untuk kafe/pinggir jalan.'
-      },
-      3: {
-        label: '3 — Kuat',
-        browserNC: true,
-        lowCutHz: 150,
-        highCutHz: 8000,
-        gateDb: -35,
-        gateFloor: 0.04,
-        desc: 'NC Browser ON • Low-Cut 150 Hz • High-Cut 8 kHz • Gate Ketat (-35 dB). Cocok untuk outdoor berangin/ramai.'
-      }
+      0: { label: 'Off',    browserNC: false, lowCutHz: 0,   highCutHz: 0,     gateDb: null, gateFloor: 1.0,  desc: 'Matikan peredam bising (suara paling mentah)' },
+      1: { label: 'Ringan', browserNC: true,  lowCutHz: 85,  highCutHz: 0,     gateDb: -50,  gateFloor: 0.16, desc: 'Ringan (Low-Cut 85 Hz, Gate -50 dB)' },
+      2: { label: 'Sedang', browserNC: true,  lowCutHz: 110, highCutHz: 10000, gateDb: -42,  gateFloor: 0.08, desc: 'Sedang (Low-Cut 110 Hz, High-Cut 10 kHz, Gate -42 dB)' },
+      3: { label: 'Kuat',   browserNC: true,  lowCutHz: 150, highCutHz: 8000,  gateDb: -35,  gateFloor: 0.04, desc: 'Kuat (Low-Cut 150 Hz, High-Cut 8 kHz, Gate -35 dB)' }
     };
 
     const BUILTIN_PROFILES = [
-      { id: 'builtin_natural', name: 'Natural (Indoor)', builtin: true, ncLevel: 1, gain: 1.2, bass: 1, mid: 1, treble: 2, limiter: true },
-      { id: 'builtin_podcast', name: 'Podcast (Vokal Tebal)', builtin: true, ncLevel: 1, gain: 1.4, bass: 5, mid: -1, treble: 4, limiter: true },
-      { id: 'builtin_outdoor', name: 'Outdoor (Anti-Angin)', builtin: true, ncLevel: 3, gain: 1.5, bass: -4, mid: 3, treble: 2, limiter: true },
-      { id: 'builtin_flat',    name: 'Flat / Mentah (Off)', builtin: true, ncLevel: 0, gain: 1.0, bass: 0, mid: 0, treble: 0, limiter: false }
+      { id: 'p_natural', name: 'Natural', builtin: true, ncLevel: 1, gain: 1.2, eq: [1, 0, 1, 2, 1], limiter: true },
+      { id: 'p_podcast', name: 'Podcast', builtin: true, ncLevel: 1, gain: 1.4, eq: [5, 2, -1, 3, 4], limiter: true },
+      { id: 'p_outdoor', name: 'Outdoor', builtin: true, ncLevel: 3, gain: 1.5, eq: [-5, -2, 3, 4, 1], limiter: true },
+      { id: 'p_flat',    name: 'Flat',    builtin: true, ncLevel: 0, gain: 1.0, eq: [0, 0, 0, 0, 0], limiter: false }
     ];
 
     let customProfiles = [];
-    let currentSettings = { ncLevel: 1, gain: 1.2, bass: 1, mid: 1, treble: 2, limiter: true };
-    let activeProfileId = 'builtin_natural';
-    let lastBrowserNC = true;
+    let activeProfileId = 'p_natural';
+    let lastActiveNcLevel = 1;
+    let current = { ncLevel: 1, gain: 1.2, eq: [1, 0, 1, 2, 1], limiter: true };
 
-    // Audio Nodes
-    let audioCtx = null, mediaStream = null, sourceNode = null;
-    let highpassNode, lowpassNode, bassNode, midNode, trebleNode, gainNode, limiterNode;
-    let preGateAnalyser, gateGainNode, postGateAnalyser, monitorGainNode;
-    let mergerNode, captureNode, silentGainNode;
+    // Audio Engine State
+    let audioCtx = null;
+    let mediaStream = null;
+    let micSource = null;
+    let captureNode = null;
+    let dsp = null; // { input, highpass, lowpass, eqs[], gain, limiter, preGateAnalyser, gateGain, postAnalyser, wetOut, dryOut, masterOut }
+
+    let isMicLive = false;
+    let isRecording = false;
+    let isPlaying = false;
+    let isLooping = true;
+    let playbackMode = 'after'; // 'after' | 'before'
     let wakeLock = null;
 
-    // State
-    let isMicActive = false;
-    let isRecording = false;
-    let dryChunks = [], wetChunks = [], recordedSamples = 0;
-    let animId = null, dryUrl = null, wetUrl = null;
-    let gateOpen = true, gateLastOpenTime = 0;
+    // Recorded Raw Buffer
+    let recChunks = [];
+    let recSampleCount = 0;
+    let recordedRaw = null;       // Float32Array mentah (capture rate)
+    let recordedRate = 48000;
+    let recordedPeaks = [];       // Array 0..1 untuk gambar spektrum hasil rekam
+    let liveWaveHistory = new Array(56).fill(0.04);
+
+    // Playback Timing
+    let playSource = null;
+    let playBuffer = null;
+    let playStartCtxTime = 0;
+    let playOffsetSec = 0;
+    let gateOpen = true;
+    let gateLastOpenMs = 0;
+    let rafId = null;
 
     const $ = (id) => document.getElementById(id);
     const ui = {
-      statusBadge: $('statusBadge'), errorBox: $('errorBox'),
-      vuBar: $('vuBar'), dbText: $('dbText'), infoText: $('infoText'), gatePill: $('gatePill'),
-      btnToggleMic: $('btnToggleMic'),
-      profileSelect: $('profileSelect'), profileTypeBadge: $('profileTypeBadge'),
-      profileNameInput: $('profileNameInput'), btnSaveProfile: $('btnSaveProfile'), btnDeleteProfile: $('btnDeleteProfile'),
-      ncLabel: $('ncLabel'), ncDesc: $('ncDesc'),
-      chkLimiter: $('chkLimiter'), chkMonitor: $('chkMonitor'),
-      slGain: $('slGain'), valGain: $('valGain'),
-      slBass: $('slBass'), valBass: $('valBass'),
-      slMid: $('slMid'), valMid: $('valMid'),
-      slTreble: $('slTreble'), valTreble: $('valTreble'),
-      btnRecord: $('btnRecord'), recTimer: $('recTimer'),
-      progressWrap: $('progressWrap'), progressBar: $('progressBar'),
-      resultBox: $('resultBox'), audioWet: $('audioWet'), dlWet: $('dlWet'),
-      audioDry: $('audioDry'), dlDry: $('dlDry'), toast: $('toast')
+      btnLiveMic: $('btnLiveMic'), statusText: $('statusText'), errorBox: $('errorBox'),
+      timerDisplay: $('timerDisplay'), qualityChip: $('qualityChip'),
+      waveWrap: $('waveWrap'), waveCanvas: $('waveCanvas'), dbText: $('dbText'), gateTag: $('gateTag'),
+      playbar: $('playbar'), btnPlay: $('btnPlay'), icoPlay: $('icoPlay'), icoPause: $('icoPause'),
+      btnLoop: $('btnLoop'), btnExportWav: $('btnExportWav'),
+      btnRecord: $('btnRecord'), icoMic: $('icoMic'), icoStop: $('icoStop'), recHint: $('recHint'),
+      chkNR: $('chkNR'), ncDesc: $('ncDesc'), chkLimiter: $('chkLimiter'), chkMonitor: $('chkMonitor'),
+      specCanvas: $('specCanvas'), fadersGrid: $('fadersGrid'),
+      presetScroll: $('presetScroll'), btnToggleSave: $('btnToggleSave'),
+      btnResetEq: $('btnResetEq'), btnDeleteProfile: $('btnDeleteProfile'),
+      saveDrawer: $('saveDrawer'), profileNameInput: $('profileNameInput'), btnSaveConfirm: $('btnSaveConfirm'),
+      toast: $('toast')
     };
+
+    const faderRefs = {};
+
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
 
     function showToast(msg) {
       ui.toast.textContent = msg;
-      ui.toast.classList.add('show');
+      ui.toast.classList.add('is-show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => ui.toast.classList.remove('show'), 2200);
+      showToast._t = setTimeout(() => ui.toast.classList.remove('is-show'), 2100);
     }
 
     function showError(msg) {
@@ -500,12 +995,164 @@
       ui.errorBox.style.display = msg ? 'block' : 'none';
     }
 
-    function fmtDb(v) {
-      const n = Number(v);
-      return (n > 0 ? '+' : '') + n + ' dB';
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
     }
 
-    // --- MANAJEMEN PROFIL (localStorage) ---
+    function fmtBandVal(band, val) {
+      if (band.isGain) return val.toFixed(1) + 'x';
+      const n = Math.round(val);
+      return (n > 0 ? '+' : '') + n;
+    }
+
+    // --- BUILD 6 VERTICAL FADERS ---
+    function buildFaders() {
+      ui.fadersGrid.innerHTML = '';
+      BANDS.forEach((band, idx) => {
+        const col = document.createElement('div');
+        col.className = 'fader-col';
+
+        const valEl = document.createElement('div');
+        valEl.className = 'fader-val';
+
+        const track = document.createElement('div');
+        track.className = 'fader-track';
+        track.setAttribute('role', 'slider');
+        track.setAttribute('tabindex', '0');
+        track.setAttribute('aria-label', band.isGain ? 'Gain' : `EQ ${band.label} Hz`);
+        track.setAttribute('aria-valuemin', band.min);
+        track.setAttribute('aria-valuemax', band.max);
+
+        const zeroLine = document.createElement('div');
+        zeroLine.className = 'fader-zero';
+
+        const slot = document.createElement('div');
+        slot.className = 'fader-slot';
+
+        const fill = document.createElement('div');
+        fill.className = 'fader-fill';
+        slot.appendChild(fill);
+
+        const cap = document.createElement('div');
+        cap.className = 'fader-cap';
+
+        track.appendChild(zeroLine);
+        track.appendChild(slot);
+        track.appendChild(cap);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'fader-lbl';
+        lbl.textContent = band.label;
+
+        col.appendChild(valEl);
+        col.appendChild(track);
+        col.appendChild(lbl);
+        ui.fadersGrid.appendChild(col);
+
+        faderRefs[band.key] = { band, idx, valEl, track, fill, cap };
+
+        // Pointer drag (smooth touch & mouse)
+        const setFromClientY = (clientY) => {
+          const rect = track.getBoundingClientRect();
+          const capH = 18;
+          const usable = Math.max(1, rect.height - capH);
+          const rel = clientY - rect.top - capH / 2;
+          const norm = Math.max(0, Math.min(1, 1 - rel / usable));
+          const raw = band.min + norm * (band.max - band.min);
+          const stepped = Math.round(raw / band.step) * band.step;
+          const clamped = Number(Math.max(band.min, Math.min(band.max, stepped)).toFixed(2));
+          setBandValue(band, idx, clamped);
+        };
+
+        let lastTap = 0;
+        track.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          track.setPointerCapture(e.pointerId);
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            setBandValue(band, idx, band.isGain ? 1.0 : 0);
+            lastTap = 0;
+            return;
+          }
+          lastTap = now;
+          setFromClientY(e.clientY);
+        });
+
+        track.addEventListener('pointermove', (e) => {
+          if (track.hasPointerCapture(e.pointerId)) {
+            setFromClientY(e.clientY);
+          }
+        });
+
+        track.addEventListener('keydown', (e) => {
+          let cur = band.isGain ? current.gain : current.eq[idx - 1];
+          if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            setBandValue(band, idx, Math.min(band.max, Number((cur + band.step).toFixed(2))));
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            setBandValue(band, idx, Math.max(band.min, Number((cur - band.step).toFixed(2))));
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            setBandValue(band, idx, band.isGain ? 1.0 : 0);
+          }
+        });
+      });
+    }
+
+    function setBandValue(band, idx, val) {
+      if (band.isGain) current.gain = val;
+      else current.eq[idx - 1] = val;
+      updateFaderUI(band.key, val);
+      applyDspParams();
+      drawEqSpectrum();
+    }
+
+    function updateFaderUI(key, val) {
+      const ref = faderRefs[key];
+      if (!ref) return;
+      const { band, valEl, track, fill, cap } = ref;
+      const norm = (val - band.min) / (band.max - band.min);
+      const trackH = 140;
+      const travel = trackH - 18;
+      fill.style.transform = `scaleY(${Math.max(0.01, norm)})`;
+      cap.style.transform = `translateY(${-(norm * travel)}px)`;
+      valEl.textContent = fmtBandVal(band, val);
+      const isModified = band.isGain ? Math.abs(val - 1.0) > 0.01 : Math.round(val) !== 0;
+      valEl.classList.toggle('is-mod', isModified);
+      track.setAttribute('aria-valuenow', val);
+    }
+
+    function syncAllUI() {
+      updateFaderUI('gain', current.gain);
+      for (let i = 0; i < 5; i++) {
+        updateFaderUI(`eq${i}`, current.eq[i]);
+      }
+      const cfg = NC_LEVELS[current.ncLevel];
+      ui.chkNR.checked = current.ncLevel > 0;
+      ui.ncDesc.textContent = cfg.desc;
+      document.querySelectorAll('.nc-chip').forEach(btn => {
+        btn.classList.toggle('is-active', Number(btn.dataset.nc) === current.ncLevel);
+      });
+      ui.chkLimiter.checked = current.limiter;
+      updateQualityChip();
+      drawEqSpectrum();
+    }
+
+    function updateQualityChip() {
+      const prof = getAllProfiles().find(p => p.id === activeProfileId);
+      const name = prof ? prof.name : 'Kustom';
+      ui.qualityChip.textContent = `24 kHz Mono · ${name}`.replace(' · ', ' — ');
+    }
+
+    // --- STORAGE & PROFILES ---
+    function getAllProfiles() {
+      return [...BUILTIN_PROFILES, ...customProfiles];
+    }
+
     function loadStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_PROFILES_KEY);
@@ -513,12 +1160,12 @@
         if (!Array.isArray(customProfiles)) customProfiles = [];
       } catch (_) { customProfiles = []; }
 
-      const savedActive = localStorage.getItem(STORAGE_ACTIVE_KEY);
+      const savedId = localStorage.getItem(STORAGE_ACTIVE_KEY);
       const all = getAllProfiles();
-      const found = all.find(p => p.id === savedActive) || all[0];
-      activeProfileId = found.id;
-      applyProfileObject(found, false);
-      renderProfileDropdown();
+      const chosen = all.find(p => p.id === savedId) || all[0];
+      activeProfileId = chosen.id;
+      applyProfile(chosen, false);
+      renderPresets();
     }
 
     function saveStorage() {
@@ -528,125 +1175,172 @@
       } catch (_) {}
     }
 
-    function getAllProfiles() {
-      return [...BUILTIN_PROFILES, ...customProfiles];
-    }
-
-    function renderProfileDropdown() {
-      ui.profileSelect.innerHTML = '';
-
-      const grpBuiltin = document.createElement('optgroup');
-      grpBuiltin.label = 'Preset Bawaan';
-      BUILTIN_PROFILES.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = p.name;
-        grpBuiltin.appendChild(opt);
-      });
-      ui.profileSelect.appendChild(grpBuiltin);
-
-      if (customProfiles.length > 0) {
-        const grpCustom = document.createElement('optgroup');
-        grpCustom.label = 'Profil Kustom Saya';
-        customProfiles.forEach(p => {
-          const opt = document.createElement('option');
-          opt.value = p.id;
-          opt.textContent = '★ ' + p.name;
-          grpCustom.appendChild(opt);
+    function renderPresets() {
+      ui.presetScroll.innerHTML = '';
+      const all = getAllProfiles();
+      all.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-pill' + (p.id === activeProfileId ? ' is-active' : '');
+        btn.textContent = p.name;
+        btn.addEventListener('click', () => {
+          activeProfileId = p.id;
+          applyProfile(p, true);
+          renderPresets();
+          saveStorage();
         });
-        ui.profileSelect.appendChild(grpCustom);
-      }
+        ui.presetScroll.appendChild(btn);
+      });
 
-      ui.profileSelect.value = activeProfileId;
-      const selected = getAllProfiles().find(p => p.id === activeProfileId);
-      const isCustom = selected && !selected.builtin;
-      ui.btnDeleteProfile.disabled = !isCustom;
-      ui.profileTypeBadge.textContent = isCustom ? 'Profil Kustom' : 'Preset Bawaan';
+      const selected = all.find(p => p.id === activeProfileId);
+      ui.btnDeleteProfile.disabled = !(selected && !selected.builtin);
+      updateQualityChip();
     }
 
-    function applyProfileObject(p, restartIfNeeded = true) {
-      currentSettings = {
+    function applyProfile(p, notify) {
+      current = {
         ncLevel: p.ncLevel,
         gain: p.gain,
-        bass: p.bass,
-        mid: p.mid,
-        treble: p.treble,
+        eq: [...p.eq],
         limiter: p.limiter
       };
-      ui.slGain.value = p.gain;
-      ui.slBass.value = p.bass;
-      ui.slMid.value = p.mid;
-      ui.slTreble.value = p.treble;
-      ui.chkLimiter.checked = p.limiter;
-      updateNCButtonsUI();
-      applyParams(restartIfNeeded);
-    }
-
-    function updateNCButtonsUI() {
-      const cfg = NC_LEVELS[currentSettings.ncLevel];
-      ui.ncLabel.textContent = cfg.label;
-      ui.ncDesc.textContent = cfg.desc;
-      document.querySelectorAll('.nc-btn').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.nc) === currentSettings.ncLevel);
-      });
-    }
-
-    async function applyParams(allowRestart = true) {
-      currentSettings.gain = parseFloat(ui.slGain.value);
-      currentSettings.bass = parseFloat(ui.slBass.value);
-      currentSettings.mid = parseFloat(ui.slMid.value);
-      currentSettings.treble = parseFloat(ui.slTreble.value);
-      currentSettings.limiter = ui.chkLimiter.checked;
-
-      ui.valGain.textContent = currentSettings.gain.toFixed(1) + 'x';
-      ui.valBass.textContent = fmtDb(currentSettings.bass);
-      ui.valMid.textContent = fmtDb(currentSettings.mid);
-      ui.valTreble.textContent = fmtDb(currentSettings.treble);
-
-      const cfg = NC_LEVELS[currentSettings.ncLevel];
-
-      // Restart stream mic HANYA jika status NC bawaan browser berubah (Off <-> On)
-      if (allowRestart && isMicActive && cfg.browserNC !== lastBrowserNC) {
-        stopMic();
-        await startMic();
-        return;
+      if (p.ncLevel > 0) lastActiveNcLevel = p.ncLevel;
+      syncAllUI();
+      applyDspParams();
+      if (notify && isPlaying) {
+        showToast(`Preset "${p.name}" aktif langsung`);
       }
+    }
 
-      if (!audioCtx || !highpassNode) return;
+    // --- UNIFIED WEB AUDIO DSP GRAPH ---
+    async function ensureAudioGraph() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx || audioCtx.state === 'closed') {
+        audioCtx = new AudioCtx();
+        dsp = null;
+      }
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+      if (dsp) return dsp;
+
+      const input = audioCtx.createGain();
+      const highpass = audioCtx.createBiquadFilter();
+      highpass.Q.value = 0.707;
+      const lowpass = audioCtx.createBiquadFilter();
+      lowpass.Q.value = 0.707;
+
+      const eqs = BANDS.slice(1).map(b => {
+        const f = audioCtx.createBiquadFilter();
+        f.type = b.type;
+        f.frequency.value = b.freq;
+        if (b.q) f.Q.value = b.q;
+        return f;
+      });
+
+      const gain = audioCtx.createGain();
+      const limiter = audioCtx.createDynamicsCompressor();
+      limiter.knee.value = 6;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.1;
+
+      const preGateAnalyser = audioCtx.createAnalyser();
+      preGateAnalyser.fftSize = 512;
+
+      const gateGain = audioCtx.createGain();
+      gateGain.gain.value = 1.0;
+
+      const postAnalyser = audioCtx.createAnalyser();
+      postAnalyser.fftSize = 512;
+      postAnalyser.smoothingTimeConstant = 0.75;
+
+      const wetOut = audioCtx.createGain();
+      wetOut.gain.value = 0;
+
+      const dryOut = audioCtx.createGain();
+      dryOut.gain.value = 0;
+
+      // Connect Wet DSP Chain
+      input.connect(highpass);
+      highpass.connect(lowpass);
+      let prev = lowpass;
+      eqs.forEach(node => { prev.connect(node); prev = node; });
+      prev.connect(gain);
+      gain.connect(limiter);
+      limiter.connect(preGateAnalyser);
+      preGateAnalyser.connect(gateGain);
+      gateGain.connect(postAnalyser);
+      postAnalyser.connect(wetOut);
+      wetOut.connect(audioCtx.destination);
+
+      // Dry Bypass Chain
+      dryOut.connect(audioCtx.destination);
+
+      dsp = { input, highpass, lowpass, eqs, gain, limiter, preGateAnalyser, gateGain, postAnalyser, wetOut, dryOut };
+      applyDspParams();
+      return dsp;
+    }
+
+    function applyDspParams() {
+      if (!audioCtx || !dsp) return;
       const now = audioCtx.currentTime;
+      const cfg = NC_LEVELS[current.ncLevel];
 
       if (cfg.lowCutHz > 0) {
-        highpassNode.type = 'highpass';
-        highpassNode.frequency.setTargetAtTime(cfg.lowCutHz, now, 0.015);
+        dsp.highpass.type = 'highpass';
+        dsp.highpass.frequency.setTargetAtTime(cfg.lowCutHz, now, 0.012);
       } else {
-        highpassNode.type = 'allpass';
+        dsp.highpass.type = 'allpass';
       }
 
       if (cfg.highCutHz > 0) {
-        lowpassNode.type = 'lowpass';
-        lowpassNode.frequency.setTargetAtTime(cfg.highCutHz, now, 0.015);
+        dsp.lowpass.type = 'lowpass';
+        dsp.lowpass.frequency.setTargetAtTime(cfg.highCutHz, now, 0.012);
       } else {
-        lowpassNode.type = 'allpass';
+        dsp.lowpass.type = 'allpass';
       }
 
-      bassNode.gain.setTargetAtTime(currentSettings.bass, now, 0.015);
-      midNode.gain.setTargetAtTime(currentSettings.mid, now, 0.015);
-      trebleNode.gain.setTargetAtTime(currentSettings.treble, now, 0.015);
-      gainNode.gain.setTargetAtTime(currentSettings.gain, now, 0.015);
+      dsp.eqs.forEach((node, i) => {
+        node.gain.setTargetAtTime(current.eq[i], now, 0.012);
+      });
 
-      limiterNode.threshold.setTargetAtTime(currentSettings.limiter ? -3 : 0, now, 0.015);
-      limiterNode.ratio.setTargetAtTime(currentSettings.limiter ? 12 : 1, now, 0.015);
-
-      monitorGainNode.gain.setTargetAtTime(ui.chkMonitor.checked ? 1.0 : 0.0, now, 0.02);
+      dsp.gain.gain.setTargetAtTime(current.gain, now, 0.012);
+      dsp.limiter.threshold.setTargetAtTime(current.limiter ? -3 : 0, now, 0.012);
+      dsp.limiter.ratio.setTargetAtTime(current.limiter ? 12 : 1, now, 0.012);
 
       if (cfg.gateDb === null) {
-        gateGainNode.gain.setTargetAtTime(1.0, now, 0.02);
-        ui.gatePill.textContent = 'Gate: Off';
-        ui.gatePill.className = 'gate-pill';
+        dsp.gateGain.gain.setTargetAtTime(1.0, now, 0.015);
+        ui.gateTag.textContent = 'Gate: Off';
+        ui.gateTag.className = 'gate-tag';
+      }
+
+      // Routing output gain (Playback vs Live Monitor)
+      if (isPlaying) {
+        dsp.wetOut.gain.setTargetAtTime(playbackMode === 'after' ? 1.0 : 0.0, now, 0.01);
+        dsp.dryOut.gain.setTargetAtTime(playbackMode === 'before' ? 1.0 : 0.0, now, 0.01);
+      } else if (isMicLive) {
+        dsp.wetOut.gain.setTargetAtTime(ui.chkMonitor.checked ? 1.0 : 0.0, now, 0.015);
+        dsp.dryOut.gain.setTargetAtTime(0.0, now, 0.01);
+      } else {
+        dsp.wetOut.gain.setTargetAtTime(0.0, now, 0.01);
+        dsp.dryOut.gain.setTargetAtTime(0.0, now, 0.01);
       }
     }
 
-    // --- AUDIO ENGINE ---
+    async function closeAudioContextForRouteReset() {
+      if (playSource) { try { playSource.stop(); playSource.disconnect(); } catch (_) {} playSource = null; }
+      if (captureNode) { try { captureNode.disconnect(); } catch (_) {} captureNode = null; }
+      if (micSource) { try { micSource.disconnect(); } catch (_) {} micSource = null; }
+      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+      if (audioCtx && audioCtx.state !== 'closed') {
+        try { await audioCtx.close(); } catch (_) {}
+      }
+      audioCtx = null;
+      dsp = null;
+      isMicLive = false;
+      isPlaying = false;
+    }
+
     async function requestWakeLock() {
       try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
     }
@@ -654,180 +1348,264 @@
       if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
     }
 
-    async function createCaptureNode(ctx) {
+    // --- MICROPHONE & RECORDING ---
+    async function createMonoCaptureNode(ctx) {
       if (ctx.audioWorklet && window.Blob && window.URL) {
         try {
           const code = `
-            class DualCaptureProcessor extends AudioWorkletProcessor {
+            class MonoCap extends AudioWorkletProcessor {
               process(inputs) {
-                const input = inputs[0];
-                if (input && input.length >= 2) {
-                  const dry = new Float32Array(input[0]);
-                  const wet = new Float32Array(input[1]);
-                  this.port.postMessage({ dry, wet }, [dry.buffer, wet.buffer]);
+                const inp = inputs[0];
+                if (inp && inp[0] && inp[0].length) {
+                  const copy = new Float32Array(inp[0]);
+                  this.port.postMessage(copy, [copy.buffer]);
                 }
                 return true;
               }
             }
-            registerProcessor('dual-capture-v2', DualCaptureProcessor);
+            registerProcessor('mono-cap-p2m', MonoCap);
           `;
           const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
           await ctx.audioWorklet.addModule(url);
           URL.revokeObjectURL(url);
-          const node = new AudioWorkletNode(ctx, 'dual-capture-v2', {
-            numberOfInputs: 1, numberOfOutputs: 1, channelCount: 2, channelCountMode: 'explicit'
-          });
-          node.port.onmessage = (e) => handleAudioChunk(e.data.dry, e.data.wet);
+          const node = new AudioWorkletNode(ctx, 'mono-cap-p2m', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
+          node.port.onmessage = (e) => onMicChunk(e.data);
           return node;
-        } catch (err) { console.warn('Fallback ScriptProcessorNode:', err); }
+        } catch (_) {}
       }
-      const sp = ctx.createScriptProcessor(2048, 2, 1);
+      const sp = ctx.createScriptProcessor(2048, 1, 1);
       sp.onaudioprocess = (e) => {
-        if (!isRecording) return;
-        handleAudioChunk(
-          new Float32Array(e.inputBuffer.getChannelData(0)),
-          new Float32Array(e.inputBuffer.getChannelData(1))
-        );
+        if (isRecording) onMicChunk(new Float32Array(e.inputBuffer.getChannelData(0)));
       };
       return sp;
     }
 
-    function handleAudioChunk(dry, wet) {
+    function onMicChunk(chunk) {
       if (!isRecording || !audioCtx) return;
-      dryChunks.push(dry);
-      wetChunks.push(wet);
-      recordedSamples += dry.length;
-      const sec = recordedSamples / audioCtx.sampleRate;
-      ui.recTimer.textContent = `${Math.min(sec, MAX_REC_SEC).toFixed(1)} / ${MAX_REC_SEC}.0s`;
-      ui.progressBar.style.width = Math.min(100, (sec / MAX_REC_SEC) * 100) + '%';
-      if (sec >= MAX_REC_SEC) stopRecording();
+      recChunks.push(chunk);
+      recSampleCount += chunk.length;
+
+      // Hitung puncak singkat untuk waveform live
+      let peak = 0;
+      for (let i = 0; i < chunk.length; i += 4) {
+        const a = Math.abs(chunk[i]);
+        if (a > peak) peak = a;
+      }
+      liveWaveHistory.push(Math.min(1, peak * 2.4));
+      if (liveWaveHistory.length > 56) liveWaveHistory.shift();
+
+      const sec = recSampleCount / audioCtx.sampleRate;
+      ui.timerDisplay.textContent = fmtTime(sec);
+      if (sec >= MAX_REC_SEC) {
+        stopRecording();
+      }
     }
 
-    async function startMic() {
+    async function startLiveMic(forRecording = false) {
       showError('');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showError('Akses mikrofon diblokir browser. Pastikan dibuka lewat HTTPS.');
-        return;
+        showError('Akses mikrofon butuh HTTPS (GitHub Pages / ESP32 HTTPS).');
+        return false;
       }
 
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        if (isPlaying) stopPlayback();
+        if (!isMicLive) {
+          await closeAudioContextForRouteReset();
+          await ensureAudioGraph();
 
-        const cfg = NC_LEVELS[currentSettings.ncLevel];
-        lastBrowserNC = cfg.browserNC;
+          const cfg = NC_LEVELS[current.ncLevel];
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              noiseSuppression: cfg.browserNC,
+              echoCancellation: false,
+              autoGainControl: false,
+              channelCount: 1
+            },
+            video: false
+          });
 
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            noiseSuppression: cfg.browserNC,
-            echoCancellation: false,
-            autoGainControl: false,
-            channelCount: 1
-          },
-          video: false
-        });
+          micSource = audioCtx.createMediaStreamSource(mediaStream);
+          micSource.connect(dsp.input);
 
-        sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+          captureNode = await createMonoCaptureNode(audioCtx);
+          const silent = audioCtx.createGain();
+          silent.gain.value = 0;
+          micSource.connect(captureNode);
+          captureNode.connect(silent);
+          silent.connect(audioCtx.destination);
 
-        highpassNode = audioCtx.createBiquadFilter();
-        highpassNode.Q.value = 0.707;
-
-        lowpassNode = audioCtx.createBiquadFilter();
-        lowpassNode.Q.value = 0.707;
-
-        bassNode = audioCtx.createBiquadFilter();
-        bassNode.type = 'lowshelf'; bassNode.frequency.value = 150;
-
-        midNode = audioCtx.createBiquadFilter();
-        midNode.type = 'peaking'; midNode.frequency.value = 1500; midNode.Q.value = 1.0;
-
-        trebleNode = audioCtx.createBiquadFilter();
-        trebleNode.type = 'highshelf'; trebleNode.frequency.value = 5000;
-
-        gainNode = audioCtx.createGain();
-
-        limiterNode = audioCtx.createDynamicsCompressor();
-        limiterNode.knee.value = 6; limiterNode.attack.value = 0.003; limiterNode.release.value = 0.1;
-
-        preGateAnalyser = audioCtx.createAnalyser();
-        preGateAnalyser.fftSize = 512;
-
-        gateGainNode = audioCtx.createGain();
-        gateGainNode.gain.value = 1.0;
-
-        postGateAnalyser = audioCtx.createAnalyser();
-        postGateAnalyser.fftSize = 512;
-
-        monitorGainNode = audioCtx.createGain();
-        monitorGainNode.gain.value = 0;
-
-        // Rantai DSP: Source -> LowCut -> HighCut -> EQ -> Gain -> Limiter -> PreGate -> GateGain -> PostGate
-        sourceNode.connect(highpassNode);
-        highpassNode.connect(lowpassNode);
-        lowpassNode.connect(bassNode);
-        bassNode.connect(midNode);
-        midNode.connect(trebleNode);
-        trebleNode.connect(gainNode);
-        gainNode.connect(limiterNode);
-        limiterNode.connect(preGateAnalyser);
-        preGateAnalyser.connect(gateGainNode);
-        gateGainNode.connect(postGateAnalyser);
-
-        gateGainNode.connect(monitorGainNode);
-        monitorGainNode.connect(audioCtx.destination);
-
-        // Capture ganda: Ch 0 = Dry (Before), Ch 1 = Wet (After Gate & DSP)
-        mergerNode = audioCtx.createChannelMerger(2);
-        sourceNode.connect(mergerNode, 0, 0);
-        gateGainNode.connect(mergerNode, 0, 1);
-
-        captureNode = await createCaptureNode(audioCtx);
-        silentGainNode = audioCtx.createGain();
-        silentGainNode.gain.value = 0;
-        mergerNode.connect(captureNode);
-        captureNode.connect(silentGainNode);
-        silentGainNode.connect(audioCtx.destination);
-
-        isMicActive = true;
-        applyParams(false);
-        await requestWakeLock();
-
-        ui.statusBadge.textContent = 'Mic Aktif';
-        ui.statusBadge.classList.add('live');
-        ui.btnToggleMic.textContent = 'Matikan Mikrofon';
-        ui.btnToggleMic.classList.add('danger');
-        ui.btnRecord.disabled = false;
-        ui.infoText.textContent = `Input ${audioCtx.sampleRate} Hz → 24 kHz Mono (NC: ${cfg.label})`;
-
-        processMeterAndGate();
+          isMicLive = true;
+          await requestWakeLock();
+        }
+        applyDspParams();
+        updateHeaderStatus();
+        ensureRafLoop();
+        return true;
       } catch (err) {
-        showError('Gagal mengakses mikrofon: ' + (err.message || err.name));
-        stopMic();
+        showError('Gagal membuka mikrofon: ' + (err.message || err.name));
+        await stopLiveMic();
+        return false;
       }
     }
 
-    function stopMic() {
-      if (isRecording) stopRecording();
-      isMicActive = false;
-      if (animId) { cancelAnimationFrame(animId); animId = null; }
-      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
-      if (captureNode) { try { captureNode.disconnect(); } catch (_) {} captureNode = null; }
-      if (sourceNode) { try { sourceNode.disconnect(); } catch (_) {} sourceNode = null; }
+    async function stopLiveMic() {
+      isRecording = false;
+      await closeAudioContextForRouteReset();
       releaseWakeLock();
-
-      ui.vuBar.style.width = '0%';
+      updateHeaderStatus();
       ui.dbText.textContent = '-∞ dB';
-      ui.gatePill.textContent = 'Gate: Off';
-      ui.gatePill.className = 'gate-pill';
-      ui.statusBadge.textContent = 'Mic Mati';
-      ui.statusBadge.classList.remove('live');
-      ui.btnToggleMic.textContent = 'Aktifkan Mikrofon';
-      ui.btnToggleMic.classList.remove('danger');
-      ui.btnRecord.disabled = true;
+      ui.gateTag.textContent = 'Gate: Off';
+      ui.gateTag.className = 'gate-tag';
+      drawWaveform();
+      drawEqSpectrum();
     }
 
-    function calcDb(analyser) {
+    async function startRecording() {
+      const ok = await startLiveMic(true);
+      if (!ok) return;
+
+      recChunks = [];
+      recSampleCount = 0;
+      liveWaveHistory = new Array(56).fill(0.04);
+      isRecording = true;
+
+      ui.btnRecord.classList.add('is-recording');
+      ui.icoMic.style.display = 'none';
+      ui.icoStop.style.display = 'block';
+      ui.recHint.textContent = 'Sedang merekam... ketuk lagi untuk berhenti';
+      ui.timerDisplay.textContent = '00:00';
+      updateHeaderStatus();
+    }
+
+    async function stopRecording() {
+      if (!isRecording) return;
+      isRecording = false;
+
+      ui.btnRecord.classList.remove('is-recording');
+      ui.icoMic.style.display = 'block';
+      ui.icoStop.style.display = 'none';
+
+      if (recSampleCount > 0 && audioCtx) {
+        recordedRate = audioCtx.sampleRate;
+        recordedRaw = mergeFloat32(recChunks, recSampleCount);
+        recordedPeaks = computeWaveformPeaks(recordedRaw, 64);
+        playOffsetSec = 0;
+        const dur = recordedRaw.length / recordedRate;
+        ui.timerDisplay.textContent = fmtTime(dur);
+        ui.playbar.classList.add('is-ready');
+        ui.recHint.textContent = 'Rekaman siap — tekan Play lalu ubah Preset / EQ langsung';
+      }
+
+      // Matikan mic agar iOS otomatis pindah ke speaker bawah saat Play ditekan
+      if (!ui.chkMonitor.checked) {
+        await closeAudioContextForRouteReset();
+        releaseWakeLock();
+      }
+
+      updateHeaderStatus();
+      drawWaveform();
+      drawEqSpectrum();
+    }
+
+    // --- REAL-TIME PLAYBACK ENGINE (UBAH PRESET & EQ LANGSUNG!) ---
+    async function startPlayback(fromSec = playOffsetSec) {
+      if (!recordedRaw) return;
+
+      // Pastikan mic benar-benar lepas supaya iPhone memutar di speaker utama bawah
+      if (isMicLive || mediaStream) {
+        await closeAudioContextForRouteReset();
+        releaseWakeLock();
+      }
+
+      await ensureAudioGraph();
+
+      if (playSource) {
+        try { playSource.onended = null; playSource.stop(); playSource.disconnect(); } catch (_) {}
+        playSource = null;
+      }
+
+      playBuffer = audioCtx.createBuffer(1, recordedRaw.length, recordedRate);
+      playBuffer.copyToChannel(recordedRaw, 0);
+
+      const dur = playBuffer.duration;
+      const startAt = (fromSec >= dur - 0.05) ? 0 : Math.max(0, fromSec);
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = playBuffer;
+      src.loop = isLooping;
+
+      // Sambungkan ke jalur Wet (DSP) dan Dry (Before) sekaligus agar A/B tanpa jeda
+      src.connect(dsp.input);
+      src.connect(dsp.dryOut);
+
+      src.onended = () => {
+        if (!isLooping && isPlaying && playSource === src) {
+          isPlaying = false;
+          playOffsetSec = 0;
+          updatePlaybackIcons();
+          updateHeaderStatus();
+          drawWaveform();
+        }
+      };
+
+      playSource = src;
+      playOffsetSec = startAt;
+      playStartCtxTime = audioCtx.currentTime - startAt;
+      isPlaying = true;
+
+      applyDspParams();
+      src.start(0, startAt);
+      updatePlaybackIcons();
+      updateHeaderStatus();
+      ensureRafLoop();
+    }
+
+    function stopPlayback() {
+      if (!isPlaying) return;
+      if (playBuffer && audioCtx) {
+        const elapsed = audioCtx.currentTime - playStartCtxTime;
+        playOffsetSec = isLooping ? (elapsed % playBuffer.duration) : Math.min(elapsed, playBuffer.duration);
+      }
+      if (playSource) {
+        try { playSource.onended = null; playSource.stop(); playSource.disconnect(); } catch (_) {}
+        playSource = null;
+      }
+      isPlaying = false;
+      applyDspParams();
+      updatePlaybackIcons();
+      updateHeaderStatus();
+      drawWaveform();
+    }
+
+    function updatePlaybackIcons() {
+      ui.icoPlay.style.display = isPlaying ? 'none' : 'block';
+      ui.icoPause.style.display = isPlaying ? 'block' : 'none';
+      ui.btnPlay.classList.toggle('is-active', isPlaying);
+    }
+
+    function updateHeaderStatus() {
+      ui.btnLiveMic.classList.remove('is-live', 'is-rec');
+      if (isRecording) {
+        ui.statusText.textContent = 'Merekam';
+        ui.btnLiveMic.classList.add('is-rec');
+      } else if (isMicLive) {
+        ui.statusText.textContent = 'Mic Aktif';
+        ui.btnLiveMic.classList.add('is-live');
+      } else if (isPlaying) {
+        ui.statusText.textContent = playbackMode === 'after' ? 'Play After' : 'Play Before';
+        ui.btnLiveMic.classList.add('is-live');
+      } else {
+        ui.statusText.textContent = 'Mic Mati';
+      }
+    }
+
+    // --- ANIMATION LOOP: NOISE GATE + WAVEFORM + SPECTRUM ---
+    function ensureRafLoop() {
+      if (!rafId) rafId = requestAnimationFrame(tickVisuals);
+    }
+
+    function calcAnalyserDb(analyser) {
       const buf = new Float32Array(analyser.fftSize);
       analyser.getFloatTimeDomainData(buf);
       let sum = 0;
@@ -836,69 +1614,352 @@
       return rms > 0.00001 ? 20 * Math.log10(rms) : -100;
     }
 
-    function processMeterAndGate() {
-      if (!isMicActive || !audioCtx) return;
-
-      // 1. Proses Noise Gate berdasarkan sinyal Pre-Gate
-      const cfg = NC_LEVELS[currentSettings.ncLevel];
-      if (cfg.gateDb !== null) {
-        const preDb = calcDb(preGateAnalyser);
-        const nowMs = performance.now();
-        const nowAudio = audioCtx.currentTime;
-
-        if (preDb >= cfg.gateDb) {
-          gateLastOpenTime = nowMs;
-          if (!gateOpen) {
-            gateOpen = true;
-            gateGainNode.gain.setTargetAtTime(1.0, nowAudio, 0.012); // Attack cepat 12ms
-          }
-        } else if (gateOpen && (nowMs - gateLastOpenTime > 180)) { // Hold 180ms agar kata tidak terpotong
-          gateOpen = false;
-          gateGainNode.gain.setTargetAtTime(cfg.gateFloor, nowAudio, 0.08); // Release halus 80ms
-        }
-
-        ui.gatePill.textContent = gateOpen ? 'Gate: Terbuka' : 'Gate: Meredam';
-        ui.gatePill.className = 'gate-pill ' + (gateOpen ? 'open' : 'closed');
+    function tickVisuals() {
+      if (!isMicLive && !isPlaying) {
+        rafId = null;
+        return;
       }
 
-      // 2. Update VU Meter berdasarkan sinyal Post-Gate
-      const postDb = calcDb(postGateAnalyser);
-      const pct = Math.max(0, Math.min(100, ((postDb + 60) / 60) * 100));
-      ui.vuBar.style.width = pct + '%';
-      ui.dbText.textContent = postDb <= -60 ? '-∞ dB' : postDb.toFixed(1) + ' dB';
+      if (audioCtx && dsp) {
+        // 1. Real-time Noise Gate (aktif untuk Mic Live maupun Playback After)
+        const cfg = NC_LEVELS[current.ncLevel];
+        if (cfg.gateDb !== null) {
+          const preDb = calcAnalyserDb(dsp.preGateAnalyser);
+          const nowMs = performance.now();
+          const nowAudio = audioCtx.currentTime;
 
-      animId = requestAnimationFrame(processMeterAndGate);
+          if (preDb >= cfg.gateDb) {
+            gateLastOpenMs = nowMs;
+            if (!gateOpen) {
+              gateOpen = true;
+              dsp.gateGain.gain.setTargetAtTime(1.0, nowAudio, 0.012);
+            }
+          } else if (gateOpen && (nowMs - gateLastOpenMs > 180)) {
+            gateOpen = false;
+            dsp.gateGain.gain.setTargetAtTime(cfg.gateFloor, nowAudio, 0.075);
+          }
+
+          ui.gateTag.textContent = gateOpen ? 'Gate: Terbuka' : 'Gate: Meredam';
+          ui.gateTag.className = 'gate-tag ' + (gateOpen ? 'is-open' : 'is-closed');
+        }
+
+        // 2. dB Readout
+        const postDb = calcAnalyserDb(dsp.postAnalyser);
+        ui.dbText.textContent = postDb <= -60 ? '-∞ dB' : `${postDb.toFixed(1)} dB`;
+
+        // 3. Jika Live Mic (bukan rekam), gerakkan waveform live
+        if (isMicLive && !isRecording) {
+          const norm = Math.max(0.04, Math.min(1, (postDb + 55) / 50));
+          liveWaveHistory.push(norm);
+          if (liveWaveHistory.length > 56) liveWaveHistory.shift();
+        }
+
+        // 4. Update timer saat playback
+        if (isPlaying && playBuffer) {
+          const elapsed = audioCtx.currentTime - playStartCtxTime;
+          const pos = isLooping ? (elapsed % playBuffer.duration) : Math.min(elapsed, playBuffer.duration);
+          ui.timerDisplay.textContent = fmtTime(pos);
+        }
+      }
+
+      drawWaveform();
+      drawEqSpectrum();
+      rafId = requestAnimationFrame(tickVisuals);
     }
 
-    // --- REKAM 10 DETIK ---
-    function startRecording() {
-      if (!isMicActive) return;
-      dryChunks = []; wetChunks = []; recordedSamples = 0;
-      isRecording = true;
-      ui.btnRecord.textContent = 'Hentikan Rekaman';
-      ui.progressWrap.style.display = 'block';
-      ui.progressBar.style.width = '0%';
-      ui.recTimer.textContent = `0.0 / ${MAX_REC_SEC}.0s`;
+    // --- CANVAS 1: SYMMETRICAL VERTICAL WAVEFORM (SCREENSHOT 2) ---
+    function computeWaveformPeaks(samples, count) {
+      const peaks = [];
+      const block = Math.max(1, Math.floor(samples.length / count));
+      let maxVal = 0.01;
+      for (let i = 0; i < count; i++) {
+        let p = 0;
+        const start = i * block;
+        const end = Math.min(samples.length, start + block);
+        for (let j = start; j < end; j += 4) {
+          const a = Math.abs(samples[j]);
+          if (a > p) p = a;
+        }
+        peaks.push(p);
+        if (p > maxVal) maxVal = p;
+      }
+      return peaks.map(p => Math.max(0.06, Math.min(1, p / maxVal)));
     }
 
-    function stopRecording() {
-      if (!isRecording) return;
-      isRecording = false;
-      ui.btnRecord.textContent = 'Mulai Rekam Tes (10 Detik)';
-      ui.progressWrap.style.display = 'none';
-      if (recordedSamples === 0) return;
+    function setupCanvas(canvas) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
 
-      const dry24k = downsample(mergeFloat32(dryChunks, recordedSamples), audioCtx.sampleRate, TARGET_RATE);
-      const wet24k = downsample(mergeFloat32(wetChunks, recordedSamples), audioCtx.sampleRate, TARGET_RATE);
+    function drawWaveform() {
+      const { ctx, w, h } = setupCanvas(ui.waveCanvas);
+      ctx.clearRect(0, 0, w, h);
 
-      if (dryUrl) URL.revokeObjectURL(dryUrl);
-      if (wetUrl) URL.revokeObjectURL(wetUrl);
-      dryUrl = URL.createObjectURL(encodeWAV(dry24k, TARGET_RATE));
-      wetUrl = URL.createObjectURL(encodeWAV(wet24k, TARGET_RATE));
+      const inkCol = getToken('--color-ink');
+      const mutedCol = getToken('--color-rule');
+      const accentCol = getToken('--color-accent');
 
-      ui.audioDry.src = dryUrl; ui.dlDry.href = dryUrl;
-      ui.audioWet.src = wetUrl; ui.dlWet.href = wetUrl;
-      ui.resultBox.style.display = 'flex';
+      const useRecorded = (!isRecording && !isMicLive && recordedPeaks.length > 0);
+      const bars = useRecorded ? recordedPeaks : liveWaveHistory;
+      const n = bars.length;
+      const padX = 12;
+      const usableW = w - padX * 2;
+      const step = usableW / n;
+      const barW = Math.max(2, step * 0.48);
+      const midY = h / 2;
+      const maxH = h * 0.82;
+
+      let progress = 0;
+      if (useRecorded && playBuffer) {
+        if (isPlaying && audioCtx) {
+          const el = audioCtx.currentTime - playStartCtxTime;
+          progress = (isLooping ? (el % playBuffer.duration) : Math.min(el, playBuffer.duration)) / playBuffer.duration;
+        } else {
+          progress = playOffsetSec / playBuffer.duration;
+        }
+      }
+
+      for (let i = 0; i < n; i++) {
+        const amp = bars[i];
+        const bh = Math.max(4, amp * maxH);
+        const x = padX + i * step + (step - barW) / 2;
+        const y = midY - bh / 2;
+
+        if (isRecording) {
+          ctx.fillStyle = inkCol;
+        } else if (useRecorded) {
+          ctx.fillStyle = (i / n) <= progress ? accentCol : inkCol;
+        } else if (isMicLive) {
+          ctx.fillStyle = inkCol;
+        } else {
+          ctx.fillStyle = mutedCol;
+        }
+
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, bh, 2);
+        ctx.fill();
+      }
+    }
+
+    // --- CANVAS 2: LIVE FFT SPECTRUM + REAL-TIME EQ CURVE (SCREENSHOT 3) ---
+    function drawEqSpectrum() {
+      const { ctx, w, h } = setupCanvas(ui.specCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const fillCol = getToken('--color-spec-fill');
+      const lineCol = getToken('--color-spec-line');
+      const ruleCol = getToken('--color-rule');
+
+      // Subtle horizontal 0 dB center line
+      ctx.strokeStyle = ruleCol;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      // 1. Live FFT Mountain Fill (saat mic aktif atau playback)
+      if ((isMicLive || isPlaying) && dsp && dsp.postAnalyser) {
+        const freqData = new Uint8Array(dsp.postAnalyser.frequencyBinCount);
+        dsp.postAnalyser.getByteFrequencyData(freqData);
+        const bins = Math.min(96, freqData.length);
+
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let i = 0; i < bins; i++) {
+          const x = (i / (bins - 1)) * w;
+          const v = freqData[i] / 255;
+          const y = h - v * (h * 0.88);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.globalAlpha = 0.65;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // 2. Real-time EQ + Low-Cut/High-Cut Response Curve
+      const pts = 72;
+      const minF = 40;
+      const maxF = 12000;
+      const freqs = new Float32Array(pts);
+      for (let i = 0; i < pts; i++) {
+        freqs[i] = minF * Math.pow(maxF / minF, i / (pts - 1));
+      }
+
+      // Hitung kurva dari biquad nodes (atau perkiraan offline jika audioCtx belum terbuka)
+      const totalDb = new Float32Array(pts);
+      if (audioCtx && dsp) {
+        const mag = new Float32Array(pts);
+        const phase = new Float32Array(pts);
+        const nodes = [dsp.highpass, dsp.lowpass, ...dsp.eqs];
+        nodes.forEach(node => {
+          if (node.type === 'allpass') return;
+          node.getFrequencyResponse(freqs, mag, phase);
+          for (let i = 0; i < pts; i++) {
+            totalDb[i] += 20 * Math.log10(Math.max(0.0001, mag[i]));
+          }
+        });
+      } else {
+        // Kurva visual langsung meski audio belum diputar
+        const cfg = NC_LEVELS[current.ncLevel];
+        for (let i = 0; i < pts; i++) {
+          const f = freqs[i];
+          let db = 0;
+          if (cfg.lowCutHz > 0 && f < cfg.lowCutHz * 1.4) {
+            db -= 18 * Math.max(0, Math.log2((cfg.lowCutHz * 1.1) / f));
+          }
+          if (cfg.highCutHz > 0 && f > cfg.highCutHz * 0.75) {
+            db -= 16 * Math.max(0, Math.log2(f / (cfg.highCutHz * 0.85)));
+          }
+          BANDS.slice(1).forEach((b, bi) => {
+            const g = current.eq[bi];
+            if (g === 0) return;
+            const oct = Math.log2(f / b.freq);
+            if (b.type === 'lowshelf') db += g / (1 + Math.exp(oct * 2.4));
+            else if (b.type === 'highshelf') db += g / (1 + Math.exp(-oct * 2.4));
+            else db += g * Math.exp(-(oct * oct) * 2.2);
+          });
+          totalDb[i] = db;
+        }
+      }
+
+      // Area di bawah kurva EQ
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i < pts; i++) {
+        const x = (i / (pts - 1)) * w;
+        const clampedDb = Math.max(-16, Math.min(16, totalDb[i]));
+        const y = (h / 2) - (clampedDb / 16) * (h * 0.42);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = fillCol;
+      ctx.globalAlpha = 0.25;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Garis kurva EQ
+      ctx.beginPath();
+      for (let i = 0; i < pts; i++) {
+        const x = (i / (pts - 1)) * w;
+        const clampedDb = Math.max(-16, Math.min(16, totalDb[i]));
+        const y = (h / 2) - (clampedDb / 16) * (h * 0.42);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    // --- EXPORT WAV 24 KHZ (OFFLINE RENDER DENGAN EQ & NC AKTIF) ---
+    async function exportCurrentWav() {
+      if (!recordedRaw) return;
+      showToast('Merender WAV 24 kHz...');
+      try {
+        let processed = recordedRaw;
+        if (playbackMode === 'after') {
+          const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          const off = new OfflineCtx(1, recordedRaw.length, recordedRate);
+          const buf = off.createBuffer(1, recordedRaw.length, recordedRate);
+          buf.copyToChannel(recordedRaw, 0);
+
+          const src = off.createBufferSource();
+          src.buffer = buf;
+
+          const cfg = NC_LEVELS[current.ncLevel];
+          let prev = src;
+
+          if (cfg.lowCutHz > 0) {
+            const hp = off.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = cfg.lowCutHz; hp.Q.value = 0.707;
+            prev.connect(hp); prev = hp;
+          }
+          if (cfg.highCutHz > 0) {
+            const lp = off.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = cfg.highCutHz; lp.Q.value = 0.707;
+            prev.connect(lp); prev = lp;
+          }
+
+          BANDS.slice(1).forEach((b, i) => {
+            const f = off.createBiquadFilter();
+            f.type = b.type; f.frequency.value = b.freq;
+            if (b.q) f.Q.value = b.q;
+            f.gain.value = current.eq[i];
+            prev.connect(f); prev = f;
+          });
+
+          const g = off.createGain();
+          g.gain.value = current.gain;
+          prev.connect(g); prev = g;
+
+          if (current.limiter) {
+            const lim = off.createDynamicsCompressor();
+            lim.threshold.value = -3; lim.knee.value = 6; lim.ratio.value = 12;
+            lim.attack.value = 0.003; lim.release.value = 0.1;
+            prev.connect(lim); prev = lim;
+          }
+
+          prev.connect(off.destination);
+          src.start(0);
+          const rendered = await off.startRendering();
+          processed = new Float32Array(rendered.getChannelData(0));
+
+          // Terapkan Noise Gate lunak sesuai tingkat NC
+          if (cfg.gateDb !== null) {
+            applyOfflineGate(processed, recordedRate, cfg.gateDb, cfg.gateFloor);
+          }
+        }
+
+        const pcm24k = downsample(processed, recordedRate, TARGET_RATE);
+        const blob = encodeWAV(pcm24k, TARGET_RATE);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `phone2mic-${playbackMode}-24khz.wav`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (err) {
+        showError('Gagal mengekspor WAV: ' + (err.message || err.name));
+      }
+    }
+
+    function applyOfflineGate(samples, sr, gateDb, floor) {
+      const win = Math.max(1, Math.floor(sr * 0.02)); // 20 ms window
+      const holdWins = 9; // ~180 ms hold
+      let hold = 0;
+      let env = 1.0;
+      for (let i = 0; i < samples.length; i += win) {
+        const end = Math.min(samples.length, i + win);
+        let sum = 0;
+        for (let j = i; j < end; j++) sum += samples[j] * samples[j];
+        const rms = Math.sqrt(sum / (end - i));
+        const db = rms > 0.00001 ? 20 * Math.log10(rms) : -100;
+        if (db >= gateDb) {
+          hold = holdWins;
+        } else if (hold > 0) {
+          hold--;
+        }
+        const target = hold > 0 ? 1.0 : floor;
+        for (let j = i; j < end; j++) {
+          env += (target - env) * (target > env ? 0.004 : 0.0006);
+          samples[j] *= env;
+        }
+      }
     }
 
     function mergeFloat32(chunks, totalLen) {
@@ -913,13 +1974,13 @@
       const ratio = inRate / outRate;
       const newLen = Math.floor(buffer.length / ratio);
       const res = new Float32Array(newLen);
-      let offRes = 0, offBuf = 0;
-      while (offRes < newLen) {
-        const nextOff = Math.round((offRes + 1) * ratio);
+      let oRes = 0, oBuf = 0;
+      while (oRes < newLen) {
+        const nextOff = Math.round((oRes + 1) * ratio);
         let acc = 0, cnt = 0;
-        for (let i = offBuf; i < nextOff && i < buffer.length; i++) { acc += buffer[i]; cnt++; }
-        res[offRes++] = cnt > 0 ? acc / cnt : 0;
-        offBuf = nextOff;
+        for (let i = oBuf; i < nextOff && i < buffer.length; i++) { acc += buffer[i]; cnt++; }
+        res[oRes++] = cnt > 0 ? acc / cnt : 0;
+        oBuf = nextOff;
       }
       return res;
     }
@@ -943,98 +2004,155 @@
     }
 
     // --- EVENT LISTENERS ---
-    ui.btnToggleMic.addEventListener('click', () => isMicActive ? stopMic() : startMic());
-    ui.btnRecord.addEventListener('click', () => isRecording ? stopRecording() : startRecording());
+    ui.btnLiveMic.addEventListener('click', () => {
+      if (isRecording) stopRecording();
+      else if (isMicLive) stopLiveMic();
+      else startLiveMic(false);
+    });
 
-    document.querySelectorAll('.nc-btn').forEach(btn => {
+    ui.btnRecord.addEventListener('click', () => {
+      if (isRecording) stopRecording();
+      else startRecording();
+    });
+
+    ui.btnPlay.addEventListener('click', () => {
+      if (isPlaying) stopPlayback();
+      else startPlayback(playOffsetSec);
+    });
+
+    ui.btnLoop.addEventListener('click', () => {
+      isLooping = !isLooping;
+      ui.btnLoop.classList.toggle('is-active', isLooping);
+      if (playSource) playSource.loop = isLooping;
+    });
+
+    ui.btnExportWav.addEventListener('click', exportCurrentWav);
+
+    document.querySelectorAll('.ab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        currentSettings.ncLevel = Number(btn.dataset.nc);
-        updateNCButtonsUI();
-        applyParams(true);
+        playbackMode = btn.dataset.ab;
+        document.querySelectorAll('.ab-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+        applyDspParams();
+        updateHeaderStatus();
       });
     });
 
-    [ui.chkLimiter, ui.chkMonitor, ui.slGain, ui.slBass, ui.slMid, ui.slTreble]
-      .forEach(el => el.addEventListener('input', () => applyParams(false)));
-
-    ui.profileSelect.addEventListener('change', () => {
-      const chosen = getAllProfiles().find(p => p.id === ui.profileSelect.value);
-      if (!chosen) return;
-      activeProfileId = chosen.id;
-      applyProfileObject(chosen, true);
-      renderProfileDropdown();
-      saveStorage();
-      showToast(`Profil "${chosen.name}" aktif`);
+    // Seek playback dengan ketuk spektrum waveform
+    ui.waveWrap.addEventListener('pointerdown', (e) => {
+      if (isRecording || isMicLive || !recordedRaw) return;
+      const rect = ui.waveWrap.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const dur = recordedRaw.length / recordedRate;
+      playOffsetSec = frac * dur;
+      ui.timerDisplay.textContent = fmtTime(playOffsetSec);
+      if (isPlaying) startPlayback(playOffsetSec);
+      else drawWaveform();
     });
 
-    ui.btnSaveProfile.addEventListener('click', () => {
-      const rawName = ui.profileNameInput.value.trim();
-      const selected = getAllProfiles().find(p => p.id === activeProfileId);
+    // Noise Reduction Switch & 4 Levels
+    ui.chkNR.addEventListener('change', () => {
+      current.ncLevel = ui.chkNR.checked ? (lastActiveNcLevel || 1) : 0;
+      syncAllUI();
+      applyDspParams();
+    });
 
-      // Jika kotak nama kosong & sedang memilih profil kustom -> update profil tsb
-      if (!rawName && selected && !selected.builtin) {
-        Object.assign(selected, currentSettings);
-        saveStorage();
-        showToast(`Profil "${selected.name}" diperbarui`);
-        return;
+    document.querySelectorAll('.nc-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lvl = Number(btn.dataset.nc);
+        current.ncLevel = lvl;
+        if (lvl > 0) lastActiveNcLevel = lvl;
+        syncAllUI();
+        applyDspParams();
+      });
+    });
+
+    ui.chkLimiter.addEventListener('change', () => {
+      current.limiter = ui.chkLimiter.checked;
+      applyDspParams();
+    });
+
+    ui.chkMonitor.addEventListener('change', async () => {
+      if (ui.chkMonitor.checked && !isMicLive) {
+        await startLiveMic(false);
+      } else {
+        applyDspParams();
       }
+    });
 
-      if (!rawName) {
-        showToast('Ketik nama profil baru terlebih dahulu');
+    // Simpan / Reset / Hapus Profil
+    ui.btnToggleSave.addEventListener('click', () => {
+      ui.saveDrawer.classList.toggle('is-open');
+      if (ui.saveDrawer.classList.contains('is-open')) {
+        const sel = getAllProfiles().find(p => p.id === activeProfileId);
+        ui.profileNameInput.value = (sel && !sel.builtin) ? sel.name : '';
+        ui.profileNameInput.focus();
+      }
+    });
+
+    ui.btnSaveConfirm.addEventListener('click', () => {
+      const name = ui.profileNameInput.value.trim();
+      if (!name) {
+        showToast('Ketik nama profil terlebih dahulu');
         ui.profileNameInput.focus();
         return;
       }
-
-      // Cek apakah nama profil kustom sudah ada (timpa) atau buat baru
-      const existing = customProfiles.find(p => p.name.toLowerCase() === rawName.toLowerCase());
+      const existing = customProfiles.find(p => p.name.toLowerCase() === name.toLowerCase());
       if (existing) {
-        Object.assign(existing, currentSettings);
+        existing.ncLevel = current.ncLevel;
+        existing.gain = current.gain;
+        existing.eq = [...current.eq];
+        existing.limiter = current.limiter;
         activeProfileId = existing.id;
         showToast(`Profil "${existing.name}" diperbarui`);
       } else {
-        const newProf = {
-          id: 'custom_' + Date.now(),
-          name: rawName,
+        const created = {
+          id: 'c_' + Date.now(),
+          name,
           builtin: false,
-          ...currentSettings
+          ncLevel: current.ncLevel,
+          gain: current.gain,
+          eq: [...current.eq],
+          limiter: current.limiter
         };
-        customProfiles.push(newProf);
-        activeProfileId = newProf.id;
-        showToast(`Profil "${rawName}" tersimpan`);
+        customProfiles.push(created);
+        activeProfileId = created.id;
+        showToast(`Profil "${name}" tersimpan`);
       }
-
-      ui.profileNameInput.value = '';
-      renderProfileDropdown();
+      ui.saveDrawer.classList.remove('is-open');
+      renderPresets();
       saveStorage();
+    });
+
+    ui.btnResetEq.addEventListener('click', () => {
+      current.gain = 1.0;
+      current.eq = [0, 0, 0, 0, 0];
+      syncAllUI();
+      applyDspParams();
+      showToast('EQ direset ke 0 dB');
     });
 
     ui.btnDeleteProfile.addEventListener('click', () => {
       const idx = customProfiles.findIndex(p => p.id === activeProfileId);
       if (idx === -1) return;
-      const deletedName = customProfiles[idx].name;
+      const delName = customProfiles[idx].name;
       customProfiles.splice(idx, 1);
       activeProfileId = BUILTIN_PROFILES[0].id;
-      applyProfileObject(BUILTIN_PROFILES[0], true);
-      renderProfileDropdown();
+      applyProfile(BUILTIN_PROFILES[0], false);
+      renderPresets();
       saveStorage();
-      showToast(`Profil "${deletedName}" dihapus`);
+      showToast(`Profil "${delName}" dihapus`);
     });
 
-    // Inisialisasi awal
-    loadStorage();
-    // Otomatis matikan mic saat Play ditekan agar iOS pindah ke speaker utama
-[ui.audioWet, ui.audioDry].forEach(player => {
-  player.addEventListener('play', async () => {
-    if (isMicActive) {
-      stopMic();
-      if (audioCtx && audioCtx.state === 'running') {
-        await audioCtx.suspend().catch(() => {});
-      }
-      showToast('Mic dimatikan otomatis agar suara ke speaker utama');
-    }
-  });
-});
+    window.addEventListener('resize', () => {
+      drawWaveform();
+      drawEqSpectrum();
+    });
 
+    // Init
+    buildFaders();
+    loadStorage();
+    drawWaveform();
+    drawEqSpectrum();
   </script>
 </body>
 </html>
